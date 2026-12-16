@@ -37,14 +37,36 @@ FACTORIES.rings=function(){
       sfx("pop");hud();
     },
     draw:function(c){
-      bg(c,"#173a2e","#1d4d38");
+      bg(c,"#173a2e","#1d4d38","#3d8b5f");
       txt(c,"套圈圈",W/2,36,20,"#ffd98a");
       txt(c,"後排分數高，力道要夠",W/2,64,14,"rgba(255,247,232,.8)");
-      prizes.forEach(function(p){
-        c.fillStyle="#8a5a33";rr(c,p.x-26,p.y+14,52,12,4);c.fill();
-        c.fillStyle="#ffd166";c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill();
-        c.fillStyle="#e4572e";c.beginPath();c.arc(p.x,p.y-6,9,0,7);c.fill();
-        txt(c,p.v,p.x,p.y+9,14,"#7a2d12");
+      /* 地面墊 + 透視標線 */
+      c.fillStyle=linGrad(c,0,118,0,452,[[0,"rgba(24,70,50,.85)"],[1,"rgba(16,48,36,.95)"]]);
+      poly(c,[[64,118],[W-64,118],[W-14,452],[14,452]]);c.fill();
+      ink(c,2.2,0.5);poly(c,[[64,118],[W-64,118],[W-14,452],[14,452]]);c.stroke();
+      c.strokeStyle="rgba(255,243,214,.4)";c.lineWidth=2;c.setLineDash([8,8]);
+      [168,238,318,404].forEach(function(ly){
+        c.beginPath();c.moveTo(30,ly);c.lineTo(W-30,ly);c.stroke();
+      });
+      c.setLineDash([]);
+      var prizeCols=["#e04a4a","#2e86ab","#f2c14e","#6bcb77","#c94f7c","#ff9d5c"];
+      var prizeNames=["酒","禮","娃","車","茶","糖"];
+      prizes.forEach(function(p,i){
+        /* 木台座 */
+        c.fillStyle=linGrad(c,p.x-28,p.y+12,p.x+28,p.y+28,[[0,"#a06a3a"],[1,"#6e4423"]]);
+        rr(c,p.x-28,p.y+13,56,14,4);c.fill();
+        ink(c,1.6,0.5);rr(c,p.x-28,p.y+13,56,14,4);c.stroke();
+        drawPrizeItem(c,p.x,p.y-9,19,i%4,prizeCols[i%6],prizeNames[i%6]);
+        c.fillStyle="rgba(255,247,232,.95)";rr(c,p.x-17,p.y+26,34,16,5);c.fill();
+        ink(c,1.2,0.4);rr(c,p.x-17,p.y+26,34,16,5);c.stroke();
+        txt(c,p.v,p.x,p.y+34.5,12.5,"#7a2d12","center",900);
+      });
+      /* 待丟圈圈堆 */
+      ["#ff6b6b","#ffd166","#4d96ff"].forEach(function(rc,ri){
+        c.strokeStyle=rc;c.lineWidth=5;
+        c.beginPath();c.ellipse(52,H-86-ri*9,27,10,0,0,7);c.stroke();
+        c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1.8;
+        c.beginPath();c.ellipse(52,H-86-ri*9,27,10,0,Math.PI*1.1,Math.PI*1.55);c.stroke();
       });
       var aimX=W/2+Math.sin(aimT*1.9)*130;
       if(!flying&&!gameOver){
@@ -58,6 +80,9 @@ FACTORIES.rings=function(){
         var x=flying.fx+(flying.tx-flying.fx)*t;
         var y=flying.fy+(flying.ty-flying.fy)*t-Math.sin(t*Math.PI)*70;
         var s=1-t*0.35;
+        softShadow(c,flying.tx,flying.ty+16,30*s,6,0.3);
+        c.strokeStyle="rgba(58,36,24,.55)";c.lineWidth=7.5*s;
+        c.beginPath();c.ellipse(x,y,32*s,12*s,0,0,7);c.stroke();
         c.strokeStyle="#ff6b6b";c.lineWidth=5*s;
         c.beginPath();c.ellipse(x,y,32*s,12*s,0,0,7);c.stroke();
       }

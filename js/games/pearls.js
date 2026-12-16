@@ -30,29 +30,72 @@ FACTORIES.pearls=function(){
     down:function(p){cupX=clamp(p.x,48,W-48);},
     move:function(p){cupX=clamp(p.x,48,W-48);},
     draw:function(c){
-      bg(c,"#2e1d52","#452a63");
+      bg(c,"#2e1d52","#452a63","#8e5bb5");
       txt(c,"接珍珠",W/2,34,20,"#ffd98a");
+      /* 菜單牌 + 櫃台 */
+      c.fillStyle="rgba(255,247,232,.94)";rr(c,W-104,64,84,74,9);c.fill();
+      ink(c,2,0.5);rr(c,W-104,64,84,74,9);c.stroke();
+      txt(c,"菜單",W-62,82,15,"#8e5bb5","center",900);
+      c.fillStyle="#c9b48a";
+      for(var mi=0;mi<3;mi++)c.fillRect(W-92,96+mi*14,60,5);
+      c.fillStyle=linGrad(c,0,H-34,0,H,[[0,"#8a5a33"],[1,"#57351e"]]);
+      c.fillRect(0,H-34,W,34);
       drops.forEach(function(d){
         if(d.ice){
-          c.fillStyle="rgba(190,230,255,.9)";rr(c,d.x-13,d.y-13,26,26,6);c.fill();
-          txt(c,"冰",d.x,d.y+1,13,"#2e5a7a");
+          softShadow(c,d.x+3,d.y+15,12,4,0.25);
+          var ig=c.createLinearGradient(d.x-13,d.y-13,d.x+13,d.y+13);
+          ig.addColorStop(0,"rgba(230,248,255,.97)");ig.addColorStop(0.55,"rgba(170,220,250,.92)");
+          ig.addColorStop(1,"rgba(110,175,225,.95)");
+          c.fillStyle=ig;rr(c,d.x-13,d.y-13,26,26,6);c.fill();
+          ink(c,1.6,0.4);rr(c,d.x-13,d.y-13,26,26,6);c.stroke();
+          c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=1.8;c.lineCap="round";
+          c.beginPath();c.moveTo(d.x-8,d.y+6);c.lineTo(d.x-1,d.y-8);c.lineTo(d.x+7,d.y+2);c.stroke();
+          txt(c,"冰",d.x,d.y+3,12,"#2e5a7a","center",900);
         }else{
-          c.fillStyle="#2b1a12";c.beginPath();c.arc(d.x,d.y,12,0,7);c.fill();
-          c.fillStyle="rgba(255,255,255,.5)";c.beginPath();c.arc(d.x-4,d.y-4,3.5,0,7);c.fill();
+          celBall(c,d.x,d.y,10.5,"#5a3420");
         }
       });
-      /* 杯子 */
-      var top=H-96;
-      c.fillStyle="rgba(255,240,210,.92)";
+      /* 珍奶杯：杯身 / 茶湯 / 珍珠沉底 / 封膜 / 吸管 */
+      var top=H-108;
+      softShadow(c,cupX,H-30,52,9,0.4);
+      c.fillStyle=linGrad(c,cupX-46,top,cupX+46,H-34,
+        [[0,"rgba(255,248,232,.97)"],[0.5,"rgba(255,240,210,.94)"],[1,"rgba(232,208,170,.95)"]]);
       c.beginPath();c.moveTo(cupX-46,top);c.lineTo(cupX+46,top);c.lineTo(cupX+34,H-34);c.lineTo(cupX-34,H-34);c.closePath();c.fill();
       var fill=clamp(caught/28,0,1);
-      c.fillStyle="#d9a05b";
-      var fy=H-38-fill*44;
-      c.beginPath();c.moveTo(cupX-38+fill*4,fy);c.lineTo(cupX+38-fill*4,fy);c.lineTo(cupX+34,H-34);c.lineTo(cupX-34,H-34);c.closePath();c.fill();
-      c.strokeStyle="#8a5a33";c.lineWidth=3;
+      var fy=H-40-(0.34+fill*0.66)*48;
+      c.fillStyle=linGrad(c,cupX,fy,cupX,H-34,[[0,"#eec088"],[0.6,"#d9a05b"],[1,"#b97f3c"]]);
+      c.beginPath();
+      c.moveTo(cupX-40+fill*5,fy);
+      c.quadraticCurveTo(cupX,fy-5,cupX+40-fill*5,fy);
+      c.lineTo(cupX+34,H-34);c.lineTo(cupX-34,H-34);c.closePath();c.fill();
+      /* 杯底珍珠（接到越多越滿） */
+      var pearlN=Math.min(16,4+caught);
+      for(var pi2=0;pi2<pearlN;pi2++){
+        var px2=cupX-26+(pi2%6)*10.4, py2=H-44-Math.floor(pi2/6)*10;
+        celBall(c,px2,py2,5.6,"#3a2418");
+      }
+      /* 杯身反光 + 描邊 + logo */
+      c.fillStyle="rgba(255,255,255,.42)";
+      poly(c,[[cupX-36,top+8],[cupX-22,top+8],[cupX-27,H-42],[cupX-34,H-42]]);c.fill();
+      ink(c,3,0.55);
       c.beginPath();c.moveTo(cupX-46,top);c.lineTo(cupX+46,top);c.lineTo(cupX+34,H-34);c.lineTo(cupX-34,H-34);c.closePath();c.stroke();
-      c.strokeStyle="#ff6b6b";c.lineWidth=7;
-      c.beginPath();c.moveTo(cupX+16,top-34);c.lineTo(cupX+4,top+8);c.stroke();
+      c.fillStyle="rgba(142,91,181,.9)";ell(c,cupX,top+34,17,17);c.fill();
+      txt(c,"珠",cupX,top+35,17,"#fff3d6","center",900);
+      /* 封膜 + 粗吸管 */
+      c.fillStyle="#fff7e8";ell(c,cupX,top,47,11);c.fill();
+      ink(c,2.2,0.5);ell(c,cupX,top,47,11);c.stroke();
+      c.strokeStyle="rgba(142,91,181,.65)";c.lineWidth=1.8;
+      ell(c,cupX,top,36,7.5);c.stroke();
+      c.save();c.translate(cupX+17,top-2);c.rotate(0.3);
+      c.fillStyle="#e04a6b";rr(c,-6,-52,12,58,5);c.fill();
+      ink(c,1.8,0.45);rr(c,-6,-52,12,58,5);c.stroke();
+      c.fillStyle="rgba(255,255,255,.8)";
+      for(var sj2=0;sj2<3;sj2++)c.fillRect(-6,-44+sj2*15,12,5);
+      c.restore();
+      if(msgT>0){
+        c.strokeStyle="rgba(255,217,138,"+(msgT).toFixed(2)+")";c.lineWidth=3;
+        ell(c,cupX,top-4,52+(0.7-msgT)*36,13+(0.7-msgT)*9);c.stroke();
+      }
       if(msgT>0)txt(c,msg,cupX,top-52,19,msg.indexOf("冰")>=0?"#a8dcff":"#ffd98a");
     }
   };

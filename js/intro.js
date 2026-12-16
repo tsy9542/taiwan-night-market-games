@@ -1,7 +1,6 @@
 /* 今晚逛夜市 — 入場牌樓動畫：drawArch、燈籠亮起、穿過牌樓 */
 "use strict";
 
-/* ---------- 牌樓（入場 / 街尾共用） ---------- */
 function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
   var d=archZ-cam;
   if(d<-2.2||d>70) return;
@@ -18,11 +17,11 @@ function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
     c.fillStyle="#f2c14e"; c.fillRect(px-w*0.05,top+h*0.24,w*0.1,h*0.025);
     /* 對聯 */
     if(w>130){
-      c.fillStyle="#fff3d6"; rr(c,px-w*0.033,top+h*0.34,w*0.066,h*0.42,4); c.fill();
-      c.strokeStyle="#b3541e"; c.lineWidth=1.6; rr(c,px-w*0.033,top+h*0.34,w*0.066,h*0.42,4); c.stroke();
+      c.fillStyle="#fff3d6"; rr(c,px-w*0.033,top+h*0.44,w*0.066,h*0.36,4); c.fill();
+      c.strokeStyle="#b3541e"; c.lineWidth=1.6; rr(c,px-w*0.033,top+h*0.44,w*0.066,h*0.36,4); c.stroke();
       var couplet=s<0?"吃喝玩樂":"夜市人生";
       c.fillStyle="#8e2f22";
-      for(var i=0;i<4;i++) txt(c,couplet[i],px,top+h*(0.4+i*0.1),w*0.042,"#8e2f22","center",900);
+      for(var i=0;i<4;i++) txt(c,couplet[i],px,top+h*(0.495+i*0.088),w*0.042,"#8e2f22","center",900);
     }
   });
   /* 橫樑 + 招牌 */

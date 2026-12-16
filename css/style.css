@@ -1,4 +1,6 @@
 /* 今晚逛夜市 — 全部樣式（入場 / 第一人稱主街 / 遊戲 / NPC / 護照，手機優先） */
+/* Style guide 色票：深藍夜空 / 暖黃燈光 / 燈籠紅 / 木頭棕 / 奶油白 / 暖棕描邊 */
+:root{--night:#171238;--night2:#241a52;--lamp:#ffd98a;--lantern:#e4572e;--wood:#8a5a33;--cream:#fff3d6;--ink:#3a2418}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
 body{
@@ -118,7 +120,8 @@ button.hudChip:active{transform:scale(.96)}
 #hud span{background:#2a2158;border:1px solid rgba(255,214,140,.35);border-radius:10px;padding:7px 12px;color:#ffe9bd}
 #hud span:empty{display:none}
 #stageWrap{
-  position:relative;border-radius:18px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.5);
+  position:relative;border-radius:18px;overflow:hidden;border:2px solid rgba(255,217,138,.4);
+  box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 34px rgba(255,180,90,.14);
   margin:0 auto;flex:none;
   width:min(100%,calc((100dvh - 318px) * 0.7778));
   min-width:min(100%,250px);
@@ -157,10 +160,11 @@ canvas#stage{display:block;width:100%;height:auto;touch-action:none;background:#
   border-radius:20px;padding:22px 18px;text-align:center;margin:auto 0;
 }
 #npcFace{
-  width:104px;height:104px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:46px;font-weight:900;color:#fff7e8;border:4px solid rgba(255,217,138,.6);
-  box-shadow:0 0 24px rgba(255,190,90,.35);
+  width:min(216px,62vw);aspect-ratio:1;margin:0 auto 10px;border-radius:26px;overflow:hidden;
+  border:3px solid rgba(255,217,138,.65);box-shadow:0 0 30px rgba(255,190,90,.35),0 12px 26px rgba(0,0,0,.4);
+  background:#241a52;
 }
+#npcFace canvas{display:block;width:100%;height:100%}
 #npcName{font-size:21px;font-weight:900;letter-spacing:2px;color:#ffd98a}
 #npcRole{color:#b7a8e8;font-size:13px;margin-top:3px}
 #npcText{

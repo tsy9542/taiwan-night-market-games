@@ -36,6 +36,7 @@ js/data.js          攤位與 NPC 對話資料（GAMES / NPCS / STREET）
 js/state.js         護照狀態（蓋章、最佳成績、稱號）
 js/audio.js         合成音效（tone / sfx）
 js/utils.js         DOM 與格式化小工具
+js/art.js           美術系統（style guide 色票、描邊、cel shading、sprite 快取）
 js/props.js         各攤擺設道具（drawProps）與老闆人物（drawPerson）
 js/intro.js         入場牌樓動畫（燈籠亮起、穿過牌樓）
 js/street.js        第一人稱透視街道（投影、走路輸入、聚焦卡、人群）

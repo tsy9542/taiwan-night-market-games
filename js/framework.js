@@ -4,7 +4,7 @@
 /* ================= 遊戲框架 ================= */
 var W=420,H=540;
 var canvas=$("stage"), ctx=canvas.getContext("2d");
-ctx.setTransform(2,0,0,2,0,0); /* 2x 解析度繪製，座標仍為 420x540 */
+ctx.setTransform(3,0,0,3,0,0); /* 3x 解析度繪製，座標仍為 420x540，Retina 不糊 */
 var curGame=null, curId=null, rafId=null, lastT=0, gameOver=false;
 
 function setHud(items){
@@ -100,14 +100,31 @@ window.addEventListener("keyup",function(e){
 
 /* 畫圖小工具 */
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
-function bg(c,top,bottom){
+function bg(c,top,bottom,accent){
+  /* 遊戲背景分層：夜空漸層 → 遠景建築霓虹 → 燈籠串 → 攤位暖光 → 暗角 */
   var gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(1,bottom);
   c.fillStyle=gr;c.fillRect(0,0,W,H);
-  c.fillStyle="rgba(255,217,138,.16)";
-  for(var i=0;i<26;i++){
-    var lx=((i*0.6180339)%1)*W, ly=((i*0.7548777)%1)*190+12;
-    c.beginPath();c.arc(lx,ly,2.2,0,7);c.fill();
+  if(accent) glow(c,GLOW_WARM,W/2,70,230,0.34);
+  /* 遠景建築剪影 + 窗光 */
+  c.fillStyle="rgba(13,9,36,.55)";
+  [[6,64,54],[66,96,44],[318,88,50],[372,58,44]].forEach(function(b,bi){
+    c.fillRect(b[0],118-b[1],b[2],b[1]);
+    c.fillStyle="rgba(255,214,140,.65)";
+    for(var wy=0;wy<4;wy++)for(var wx=0;wx<2;wx++)
+      if((wx*3+wy*5+bi)%3!==0)c.fillRect(b[0]+8+wx*20,128-b[1]+wy*20,5,7);
+    c.fillStyle="rgba(13,9,36,.55)";
+  });
+  /* 星點 + bokeh */
+  for(var i=0;i<30;i++){
+    var lx=((i*0.6180339)%1)*W, ly=((i*0.7548777)%1)*170+10;
+    c.fillStyle="rgba(255,243,214,"+(0.25+((i*37)%10)/22).toFixed(2)+")";
+    c.beginPath();c.arc(lx,ly,i%5===0?3.4:1.9,0,7);c.fill();
   }
+  /* 兩側燈籠（前景層） */
+  lantern(c,34,52,17,22,1,performance.now());
+  lantern(c,W-34,52,17,22,1,performance.now()+600);
+  lantern(c,74,30,11,15,0.95,performance.now()+300);
+  lantern(c,W-74,30,11,15,0.95,performance.now()+900);
   var vg=c.createRadialGradient(W/2,H*0.46,H*0.34,W/2,H*0.52,H*0.85);
   vg.addColorStop(0,"rgba(8,5,26,0)");vg.addColorStop(1,"rgba(8,5,26,.42)");
   c.fillStyle=vg;c.fillRect(0,0,W,H);
