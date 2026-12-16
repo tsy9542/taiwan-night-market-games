@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="今晚逛夜市：一條台灣夜市街，十個小遊戲攤位加 NPC 老闆對話，玩完蓋章集護照。">
+<link rel="icon" href="data:,">
+<title>今晚逛夜市</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="title">今晚逛夜市</div>
+  <div class="spacer"></div>
+  <button class="chip" id="muteBtn" aria-label="音效開關">音效：開</button>
+  <button class="chip" id="passportBtn">夜市護照</button>
+</header>
+<div id="missionBar">
+  <span id="missionText">今日任務：玩任意 3 攤蓋特殊章</span>
+  <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+  <span id="stampCount" style="margin-left:auto;white-space:nowrap;font-weight:700"></span>
+</div>
+<div id="streetProgressWrap"><div id="streetProgress"></div></div>
+
+<!-- 主街 -->
+<main id="streetView">
+  <div id="sky"></div>
+  <div id="lanterns"></div>
+  <div id="streetScroll" aria-label="夜市主街，左右滑動逛街"></div>
+  <div id="road"></div>
+  <p id="streetHint">左右滑逛完整條街，點招牌進攤位玩或聊天。<br>每攤玩完一局蓋一個章，集滿護照就是夜市達人。</p>
+</main>
+
+<!-- 遊戲 -->
+<section id="gameView" class="subview hidden">
+  <div class="subHead">
+    <button class="backBtn" id="gameBack">← 回主街</button>
+    <h2 id="gameTitle"></h2>
+  </div>
+  <p class="ruleLine" id="gameRule"></p>
+  <div id="hud"></div>
+  <div id="stageWrap">
+    <canvas id="stage" width="420" height="540"></canvas>
+    <div id="resultCard" class="hidden">
+      <div class="stampPop" id="resultStamp">蓋章</div>
+      <div id="resultScore"></div>
+      <div id="resultComment"></div>
+      <div class="btnRow">
+        <button class="btn ghost" id="resultStreet">回主街</button>
+        <button class="btn ghost" id="resultAgain">再玩一次</button>
+        <button class="btn primary" id="resultNext">下一攤 →</button>
+      </div>
+    </div>
+  </div>
+  <button id="actionBtn">開始</button>
+  <p class="hintLine" id="gameHint"></p>
+</section>
+
+<!-- NPC -->
+<section id="npcView" class="subview hidden">
+  <div class="subHead">
+    <button class="backBtn" id="npcBack">← 回主街</button>
+    <h2 id="npcStallName"></h2>
+  </div>
+  <div id="npcCard">
+    <div id="npcFace"></div>
+    <div id="npcName"></div>
+    <div id="npcRole"></div>
+    <div id="npcText"></div>
+    <div class="npcOpts" id="npcOpts"></div>
+  </div>
+</section>
+
+<!-- 護照 -->
+<div id="passportModal" class="hidden" role="dialog" aria-label="夜市護照">
+  <div id="passportSheet">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2>夜市護照</h2>
+      <div style="flex:1"></div>
+      <button class="btn ghost" id="passportClose" style="background:#f3e3bd;color:#7a2d12;border-color:#d9bd85">關閉</button>
+    </div>
+    <div id="passportTitle"></div>
+    <div id="passportMission"></div>
+    <div class="passGrid" id="passGrid"></div>
+    <div class="passNpc" id="passNpc"></div>
+    <div class="btnRow" style="justify-content:flex-start;margin-top:16px">
+      <button class="btn primary" id="copyShare">複製分享文案</button>
+      <button class="btn ghost" id="downloadPassport" style="background:#f3e3bd;color:#7a2d12;border-color:#d9bd85">下載護照圖</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/street.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/framework.js"></script>
+<script src="js/games/tower.js"></script>
+<script src="js/games/treasure.js"></script>
+<script src="js/games/balloon.js"></script>
+<script src="js/games/rings.js"></script>
+<script src="js/games/pearls.js"></script>
+<script src="js/games/shrimp.js"></script>
+<script src="js/games/claw.js"></script>
+<script src="js/games/pinball.js"></script>
+<script src="js/games/steak.js"></script>
+<script src="js/games/dice.js"></script>
+<script src="js/passport.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
