@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 夜市撈寶（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — treasure */
 "use strict";
 
 /* 2 夜市撈寶 */

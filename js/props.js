@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — Q 版人物 drawPerson、手持道具與各攤擺設 drawProps */
+/* 今晚逛夜市 — 人物素材（いらすとや）與各攤擺設 */
 "use strict";
 
 function drawHeldProp(c,prop,hx,hy,u,sd){
@@ -432,6 +432,78 @@ var VENDORS={
   artist:{shirt:"#31456b",hairStyle:"capBack",capColor:"#31456b",hair:"#191410",headphones:true}
 };
 
+
+/* ---------- 人物素材：いらすとや（直接引用，裁切上半身） ----------
+   授權：規約範圍內個人與商用免費、可編輯加工，著作權歸みふねたかし；
+   商用一個作品免費上限 20 點，本作 14 位人物各 1 張、共 14 點（同一張
+   用於街道攤位、NPC 對話肖像與遊戲畫面，算同一點）。素材本身不得再
+   配布販售；同步 GitHub 時 README 須標明來源與點數清單（如下）。
+   圖片嵌入作品本身 assets/npc/<id>.png，不熱連結 irasutoya 網站。
+   載入失敗時退回自繪 drawPerson，不破圖。
+   素材清單（角色 / 素材名稱 / 來源頁面）：
+   tower    疊雞排塔老闆 / 揚げ物屋のイラスト
+            https://www.irasutoya.com/2020/03/blog-post_639.html
+   treasure 夜市撈寶老闆 / 金魚すくいの屋台のイラスト（裁切老闆）
+            https://www.irasutoya.com/2018/10/blog-post_768.html
+   balloon  射氣球老闆娘 / 花屋の店員さんのイラスト（職業）
+            https://www.irasutoya.com/2012/12/blog-post_6094.html
+   rings    套圈圈老闆 / 飴細工の屋台のイラスト（裁切老闆）
+            https://www.irasutoya.com/2017/10/blog-post_239.html
+   pearls   接珍珠老闆娘 / カフェの店員のイラスト（女性）
+            https://www.irasutoya.com/2018/07/blog-post_579.html
+   shrimp   釣蝦老闆 / 魚を釣った人のイラスト（男性）
+            https://www.irasutoya.com/2019/10/blog-post_812.html
+   claw     夾娃娃機老闆 / おもちゃ屋の店員のイラスト
+            https://www.irasutoya.com/2015/01/blog-post_17.html
+   pinball  彈珠台老闆 / 八百屋さんのイラスト
+            https://www.irasutoya.com/2013/07/blog-post_2231.html
+   steak    夜市牛排老闆 / シェフ・コックのイラスト（職業）
+            https://www.irasutoya.com/2012/12/blog-post_7333.html
+   dice     十八仔老闆 / 居酒屋で働く男性のイラスト
+            https://www.irasutoya.com/2015/05/blog-post_733.html
+   tofu     阿婆（臭豆腐）/ おばあちゃんのイラスト
+            https://www.irasutoya.com/2012/06/blog-post_2456.html
+   fortune  玉蘭阿姨（占卜）/ タロット占いのイラスト
+            https://www.irasutoya.com/2015/03/blog-post_71.html
+   drink    阿明哥（飲料攤）/ カフェの店員のイラスト（男性）
+            https://www.irasutoya.com/2018/07/blog-post_178.html
+   artist   小凱（街頭藝人）/ 立って弾き語りをする歌手のイラスト（男性）
+            https://www.irasutoya.com/2019/05/blog-post_58.html
+   h = 街道攤位上人物圖高（攤寬 w 的比例），依各圖頭身比微調。 */
+var NPC_ART={
+  /* dy：戴帽/高帽者往下移，避免帽子與眼睛被招牌遮住（攤高 h 的比例） */
+  tower:{h:0.60,dy:0.04}, treasure:{h:0.53,dy:0.015}, balloon:{h:0.63,dy:0.02},
+  rings:{h:0.59,dy:0.02}, pearls:{h:0.63}, shrimp:{h:0.59,dy:0.025},
+  claw:{h:0.65,dy:0.025}, pinball:{h:0.63}, steak:{h:0.64,dy:0.04},
+  dice:{h:0.61,dy:0.02}, tofu:{h:0.61}, fortune:{h:0.63},
+  drink:{h:0.63}, artist:{h:0.65}
+};
+var NPC_IMG={};
+Object.keys(NPC_ART).forEach(function(id){
+  var im=new Image();
+  im.onload=function(){
+    clearStallSprites();               /* 素材到齊後重烤攤位 sprite */
+    if(typeof npcCur!=="undefined"&&npcCur&&npcCur.id===id&&
+       !$("npcView").classList.contains("hidden")) drawNpcPortrait(npcCur);
+  };
+  im.onerror=function(){ NPC_IMG[id]=null; clearStallSprites(); };
+  im.src=(typeof NPC_ART_SRC!=="undefined"&&NPC_ART_SRC[id])||("assets/npc/"+id+".png");
+  NPC_IMG[id]=im;
+});
+function clearStallSprites(){
+  if(typeof STALL_SPRITES!=="undefined"){ STALL_SPRITES={}; STALL_SPRITE_ORDER=[]; }
+}
+/* 把人物素材畫在攤台後方：cx=中心 x，bottomY=圖底 y（藏在攤台後），
+   height=圖高。成功回傳 true；素材未載入/失敗回傳 false 由呼叫端退回自繪。 */
+function drawVendorArt(c,id,cx,bottomY,height){
+  var im=NPC_IMG[id];
+  if(!im||!im.complete||!im.naturalWidth) return false;
+  var w=height*im.naturalWidth/im.naturalHeight;
+  glow(c,GLOW_WARM,cx,bottomY-height*0.55,height*0.58,0.32); /* 暖光融合 */
+  c.drawImage(im,cx-w/2,bottomY-height,w,height);
+  return true;
+}
+
 /* ---------- 蒸氣 ---------- */
 function drawSteam(c,x,y,u,t,seed,n){
   if(ART_SPRITE_MODE) return; /* sprite 內不烤蒸氣，街道即時疊加才會動 */
@@ -768,7 +840,7 @@ function drawProps(c,id,x,y,u,t,color){
     teaCup(c,x+24*u,y-13*u,8*u,15*u);
   }
   else if(id==="artist"){
-    /* 音箱 + 打賞罐（吉他在人物身上另畫） */
+    /* 音箱 + 打賞罐（吉他與麥克風在いらすとや人物素材裡） */
     c.fillStyle=linGrad(c,x-34*u,y-24*u,x-12*u,y,[[0,"#3a3f4d"],[1,"#1d2029"]]);
     rr(c,x-34*u,y-24*u,22*u,24*u,3*u); c.fill();
     c.strokeStyle="rgba(255,217,138,.55)"; c.lineWidth=Math.max(1,u*0.6);
@@ -778,16 +850,6 @@ function drawProps(c,id,x,y,u,t,color){
     ell(c,x-23*u,y-11*u,2.2*u,2.2*u); c.stroke();
     c.fillStyle="#ffd166"; ell(c,x-28*u,y-20.5*u,1.3*u,1.3*u); c.fill();
     c.fillStyle="#6bcb77"; ell(c,x-23*u,y-20.5*u,1.3*u,1.3*u); c.fill();
-    /* 麥克風架 */
-    c.strokeStyle="#2b2f3a"; c.lineWidth=Math.max(1.4,u*1.1); c.lineCap="round";
-    c.beginPath(); c.moveTo(x+26*u,y); c.lineTo(x+22*u,y-30*u); c.stroke();
-    c.beginPath(); c.moveTo(x+20*u,y); c.lineTo(x+26*u,y); c.lineTo(x+32*u,y); c.stroke();
-    c.save(); c.translate(x+21*u,y-32*u); c.rotate(-0.6);
-    c.fillStyle="#39404d"; rr(c,-2.4*u,-7*u,4.8*u,9*u,2.2*u); c.fill();
-    c.fillStyle="#9aa3b2"; ell(c,0,-7*u,3.2*u,3.6*u); c.fill();
-    c.strokeStyle="rgba(60,66,80,.8)"; c.lineWidth=Math.max(0.6,u*0.4);
-    for(i=-1;i<=1;i++){ c.beginPath(); c.moveTo(i*1.8*u,-10*u); c.lineTo(i*1.8*u,-4.4*u); c.stroke(); }
-    c.restore();
     /* 打賞罐 */
     c.fillStyle="rgba(220,240,255,.4)"; rr(c,x+8*u,y-13*u,11*u,13*u,2*u); c.fill();
     c.fillStyle="#ffd166";

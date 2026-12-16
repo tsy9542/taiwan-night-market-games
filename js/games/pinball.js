@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 彈珠台（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — pinball */
 "use strict";
 
 /* 8 彈珠台 */

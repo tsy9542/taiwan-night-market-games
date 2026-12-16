@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 美術系統：style guide 色票、描邊、cel shading、sprite 快取與物件畫法 */
+/* 今晚逛夜市 — 美術系統：色票、描邊、cel shading、sprite 快取 */
 "use strict";
 
 /* ================= 美術系統（style guide） =================

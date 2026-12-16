@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 夾娃娃機（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — claw */
 "use strict";
 
 /* 7 夾娃娃機 */

@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 接珍珠（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — pearls */
 "use strict";
 
 /* 5 接珍珠 */

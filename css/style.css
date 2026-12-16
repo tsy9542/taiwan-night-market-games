@@ -1,10 +1,10 @@
-/* 今晚逛夜市 — 全部樣式（入場 / 第一人稱主街 / 遊戲 / NPC / 護照，RWD 手機平板電腦） */
+/* 今晚逛夜市 — 全部樣式（源泉圓體、RWD 手機平板電腦） */
 /* Style guide 色票：深藍夜空 / 暖黃燈光 / 燈籠紅 / 木頭棕 / 奶油白 / 暖棕描邊 */
 :root{--night:#171238;--night2:#241a52;--lamp:#ffd98a;--lantern:#e4572e;--wood:#8a5a33;--cream:#fff3d6;--ink:#3a2418}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%}
 body{
-  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+  font-family:"GenSenRoundedTW","GenSenRounded TW","GenSenRounded","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
   background:
     radial-gradient(46% 30% at 8% 18%,rgba(255,157,92,.20),transparent 70%),
     radial-gradient(42% 28% at 94% 26%,rgba(255,107,157,.14),transparent 70%),

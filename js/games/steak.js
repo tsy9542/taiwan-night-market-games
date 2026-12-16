@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 夜市牛排（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — steak */
 "use strict";
 
 /* 9 夜市牛排 */

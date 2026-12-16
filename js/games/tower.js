@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 疊雞排塔（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — tower */
 "use strict";
 
 /* 1 疊雞排塔 */
@@ -49,7 +49,8 @@ FACTORIES.tower=function(){
       c.fillRect(0,cy,W,H-cy);
       c.strokeStyle="rgba(46,26,12,.5)";c.lineWidth=2;
       for(var wi=1;wi<7;wi++){c.beginPath();c.moveTo(W*wi/7,cy+4);c.lineTo(W*wi/7,H);c.stroke();}
-      drawPerson(c,54,cy+24,23,VENDORS.tower);
+      if(!drawVendorArt(c,"tower",56,cy+46,122))
+        drawPerson(c,54,cy+24,23,VENDORS.tower);
       c.fillStyle=linGrad(c,0,cy,0,cy+44,[[0,"#f0703f"],[1,"#c24a24"]]);
       c.fillRect(0,cy,W,44);
       c.fillStyle="#b03a1a";

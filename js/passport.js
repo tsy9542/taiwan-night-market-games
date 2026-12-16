@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 夜市護照：renderPassport、分享文案、護照圖下載 */
+/* 今晚逛夜市 — 夜市護照 */
 "use strict";
 
 /* ================= 護照 ================= */
@@ -70,7 +70,7 @@ $("downloadPassport").onclick=function(){
     c.fillStyle=lg;c.beginPath();c.ellipse(x,y,34,42,0,0,7);c.fill();
   }
   function T(s,x,y,size,color,align,weight){
-    c.fillStyle=color;c.font=(weight||800)+" "+size+"px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    c.fillStyle=color;c.font=(weight||800)+" "+size+"px 'GenSenRoundedTW','GenSenRounded TW','PingFang TC','Microsoft JhengHei',sans-serif";
     c.textAlign=align||"center";c.textBaseline="middle";c.fillText(s,x,y);
   }
   var n=stampCount(),npcN=Object.keys(state.npcDone).length;

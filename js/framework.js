@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 遊戲框架：openGame、主迴圈、finishGame、輸入與繪圖工具 */
+/* 今晚逛夜市 — 遊戲框架 */
 "use strict";
 
 /* ================= 遊戲框架 ================= */
@@ -130,7 +130,7 @@ function bg(c,top,bottom,accent){
   c.fillStyle=vg;c.fillRect(0,0,W,H);
 }
 function txt(c,s,x,y,size,color,align,weight){
-  c.fillStyle=color||"#fff7e8";c.font=(weight||800)+" "+size+"px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  c.fillStyle=color||"#fff7e8";c.font=(weight||800)+" "+size+"px 'GenSenRoundedTW','GenSenRounded TW','PingFang TC','Microsoft JhengHei',sans-serif";
   c.textAlign=align||"center";c.textBaseline="middle";c.fillText(s,x,y);
 }
 function chicken(c,x,y,w,h){

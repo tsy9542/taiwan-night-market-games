@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 第一人稱透視街道：投影、走路輸入、聚焦卡、人群與場景繪製（RWD 視角） */
+/* 今晚逛夜市 — 第一人稱街道與 RWD 視角 */
 "use strict";
 
 /* ================= 第一人稱主街 =================
@@ -75,27 +75,10 @@ function vendorGeom(st,cx,w,h,counterY){
   if(st.id==="artist") px=cx-w*0.06;
   return {u:u,px:px,py:counterY+h*0.06,pu:u*11};
 }
-function drawVendorLife(c,st,cx,w,h,counterY,t,isFocus,d){
-  /* 只保留輕微眨眼（sprite 本體靜態）；不揮手、不抬手臂 */
-  if(w<52) return;
-  var vend=VENDORS[st.id]||{};
-  if(vend.eyesClosed) return;               /* 笑眼老闆不用眨眼疊加 */
-  var g=vendorGeom(st,cx,w,h,counterY), pu=g.pu;
-  var hy=g.py-pu*2.55, ey=hy+pu*0.18;
-  var cycle=((t*0.001+st.idx*0.83)%3.6);
-  if(cycle<0.13){
-    [-1,1].forEach(function(sd){
-      var ex=g.px+sd*pu*0.42;
-      c.fillStyle=vend.skin||"#f6c79b";
-      ell(c,ex,ey,pu*0.27,pu*0.33); c.fill();
-      c.strokeStyle="#2b1c12"; c.lineWidth=Math.max(1.2,pu*0.08); c.lineCap="round";
-      c.beginPath(); c.arc(ex,ey-pu*0.1,pu*0.21,Math.PI*0.18,Math.PI*0.82); c.stroke();
-    });
-  }
-}
+/* 人物為いらすとや靜態素材，不再疊加自繪眨眼（會蓋住素材臉部） */
 function drawStallFx(c,st,cx,gy,w,h,counterY,t){
   /* 即時動態疊加：蒸氣 / 水光 / 燈條 / 招牌呼吸 / 音符 */
-  var u=w/100, propsX=cx-st.side*w*0.16, propsY=counterY-h*0.015;
+  var u=w/100, propsX=cx-st.side*w*0.22, propsY=counterY-h*0.015;
   var top=gy-h, signY=top+h*0.21+h*0.045;
   glow(c,GLOW_WARM,cx,signY+h*0.078,w*0.5,0.16+0.09*Math.sin(t*0.0026+st.idx*1.7));
   if(w<44) return;
@@ -170,7 +153,6 @@ function drawStall(c,st,cam,vw,vh,t,isFocus,collectHits,opts){
       var spr=getStallSprite(st), sc=w/SPRITE_STALL_W;
       c.drawImage(spr,cx-SPRITE_CX*sc,gy-SPRITE_GY*sc,SPRITE_W*sc,SPRITE_H*sc);
       drawStallFx(c,st,cx,gy,w,h,counterY,t);
-      drawVendorLife(c,st,cx,w,h,counterY,t,isFocus,d);
       if(isFocus){
         c.strokeStyle="rgba(255,217,138,"+(0.65+Math.sin(t*0.005)*0.3).toFixed(3)+")";
         c.lineWidth=Math.max(2,u*1.3);
@@ -206,7 +188,7 @@ function drawStall(c,st,cam,vw,vh,t,isFocus,collectHits,opts){
   /* 菜單牌（真字，sprite 高解析下銳利） */
   if(w>52){
     var menuSide=(st.id==="balloon"||st.id==="claw")?-st.side:st.side;
-    var menuX=cx+menuSide*w*0.34-w*0.075, menuY=top+h*0.255;
+    var menuX=cx+menuSide*w*0.40-w*0.075, menuY=top+h*0.255;
     c.fillStyle="rgba(255,247,232,.95)";
     rr(c,menuX,menuY,w*0.15,h*0.175,Math.max(3,u*1.2)); c.fill();
     ink(c,Math.max(1,u*0.6),0.5); rr(c,menuX,menuY,w*0.15,h*0.175,Math.max(3,u*1.2)); c.stroke();
@@ -218,14 +200,17 @@ function drawStall(c,st,cam,vw,vh,t,isFocus,collectHits,opts){
   }
   /* 老闆 */
   var vend=VENDORS[st.id]||{shirt:color,apron:true,hairStyle:"short"};
-  var px=cx+st.side*w*((st.id==="balloon"||st.id==="claw")?0.3:0.22), py=counterY+h*0.06;
-  if(st.id==="artist"){ px=cx-w*0.06; }
+  var px=cx+st.side*w*((st.id==="balloon"||st.id==="claw")?0.30:0.25), py=counterY+h*0.06;
+  if(st.id==="artist"){ px=cx-w*0.04; }
   if(w>34){
-    var vo={}; for(var vk in vend) vo[vk]=vend[vk];
-    vo.propSide=-st.side;                   /* 道具拿在靠街道那隻手 */
-    drawPerson(c,px,py,u*11,vo);
+    /* いらすとや人物站在攤台後（圖底藏進攤台），素材未到時退回自繪 */
+    var artCfg=NPC_ART[st.id]||{}, artH=w*(artCfg.h||0.6);
+    if(!drawVendorArt(c,st.id,px,counterY+h*(0.10+(artCfg.dy||0)),artH)){
+      var vo={}; for(var vk in vend) vo[vk]=vend[vk];
+      vo.propSide=-st.side;
+      drawPerson(c,px,py,u*11,vo);
+    }
   }
-  if(st.id==="artist"&&w>34) drawGuitar(c,px+u*7,py-u*4,u*2.6,-0.52);
   /* 攤台側面 + 台面 */
   c.fillStyle=shade(color,-0.45);
   poly(c,[[innerX,counterY],[innerX-st.side*w*0.17,counterY-h*0.045],
@@ -234,7 +219,7 @@ function drawStall(c,st,cam,vw,vh,t,isFocus,collectHits,opts){
   poly(c,[[cx-w/2,counterY],[innerX-st.side*w*0.17,counterY-h*0.045],
           [outerX,counterY-h*0.045],[cx+w/2,counterY]]); c.fill();
   /* 擺設道具 */
-  if(w>30) drawProps(c,st.id,cx-st.side*w*0.16,counterY-h*0.015,u,t,color);
+  if(w>30) drawProps(c,st.id,cx-st.side*w*0.22,counterY-h*0.015,u,t,color);
   /* 攤台正面：木紋 + 布簾橫幅 */
   c.fillStyle=linGrad(c,cx-w/2,counterY,cx+w/2,gy,[[0,"#8a5a33"],[0.5,"#74492a"],[1,"#57351e"]]);
   c.fillRect(cx-w/2,counterY,w,gy-counterY);

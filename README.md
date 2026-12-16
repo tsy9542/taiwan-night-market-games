@@ -66,3 +66,26 @@ python3 -m http.server 8000
 
 - Prototype 階段：蓋章與最佳成績只保存在本次開啟期間，重新整理後重置。
 - 部署於 GitHub Pages（`main` 分支根目錄）。
+
+## 人物素材來源（いらすとや，共 14 點）
+
+人物插圖使用[いらすとや](https://www.irasutoya.com/)素材，著作權歸みふねたかし所有；依其利用規約，商用一個作品免費上限 20 點，本專案使用 14 點。素材僅作為本遊戲人物呈現，不作素材再配布。
+
+| 角色 | 素材 | 來源 |
+|---|---|---|
+| 疊雞排塔 | 揚げ物屋のイラスト | https://www.irasutoya.com/2020/03/blog-post_639.html |
+| 夜市撈寶 | 金魚すくいの屋台のイラスト | https://www.irasutoya.com/2018/10/blog-post_768.html |
+| 射氣球 | 花屋の店員さんのイラスト | https://www.irasutoya.com/2012/12/blog-post_6094.html |
+| 套圈圈 | 飴細工の屋台のイラスト | https://www.irasutoya.com/2017/10/blog-post_239.html |
+| 接珍珠 | カフェの店員のイラスト（女性） | https://www.irasutoya.com/2018/07/blog-post_579.html |
+| 釣蝦 | 魚を釣った人のイラスト（男性） | https://www.irasutoya.com/2019/10/blog-post_812.html |
+| 夾娃娃機 | おもちゃ屋の店員のイラスト | https://www.irasutoya.com/2015/01/blog-post_17.html |
+| 彈珠台 | 八百屋さんのイラスト | https://www.irasutoya.com/2013/07/blog-post_2231.html |
+| 夜市牛排 | シェフ・コックのイラスト | https://www.irasutoya.com/2012/12/blog-post_7333.html |
+| 十八仔 | 居酒屋で働く男性のイラスト | https://www.irasutoya.com/2015/05/blog-post_733.html |
+| 阿婆 | おばあちゃんのイラスト | https://www.irasutoya.com/2012/06/blog-post_2456.html |
+| 玉蘭阿姨 | タロット占いのイラスト | https://www.irasutoya.com/2015/03/blog-post_71.html |
+| 阿明哥 | カフェの店員のイラスト（男性） | https://www.irasutoya.com/2018/07/blog-post_178.html |
+| 小凱 | 立って弾き語りをする歌手のイラスト（男性） | https://www.irasutoya.com/2019/05/blog-post_58.html |
+
+字體使用源泉圓體 GenSenRoundedTW（400/500/700/900），與福岡旅行規劃工具同一套。

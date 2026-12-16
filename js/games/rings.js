@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 套圈圈（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — rings */
 "use strict";
 
 /* 4 套圈圈 */

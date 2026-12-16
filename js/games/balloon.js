@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 射氣球（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — balloon */
 "use strict";
 
 /* 3 射氣球 */

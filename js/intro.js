@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 入場牌樓動畫：drawArch、燈籠亮起、穿過牌樓 */
+/* 今晚逛夜市 — 入場牌樓動畫 */
 "use strict";
 
 function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){

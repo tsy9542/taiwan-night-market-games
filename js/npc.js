@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — NPC 對話流程與 Q 版肖像：openNpc / npcSay */
+/* 今晚逛夜市 — NPC 對話與肖像 */
 "use strict";
 
 /* ================= NPC 對話 ================= */
@@ -64,9 +64,9 @@ function drawNpcPortrait(npc){
   });
   /* 老闆 + 吉他 + 擺設 + 攤台 */
   var vend=VENDORS[npc.id]||{shirt:npc.color,apron:true,hairStyle:"short"};
-  var layout={tofu:[-52,80],fortune:[-44,72],drink:[54,-84],artist:[-30,-40]}[npc.id]||[0,0];
-  drawPerson(c,S/2+layout[0],424,76,vend);
-  if(npc.id==="artist") drawGuitar(c,S/2+122,432,15,-0.3);
+  var layout={tofu:[-66,96],fortune:[-52,80],drink:[60,-88],artist:[6,-88]}[npc.id]||[0,0];
+  if(!drawVendorArt(c,npc.id,S/2+layout[0],442,354))
+    drawPerson(c,S/2+layout[0],424,76,vend);
   c.fillStyle=linGrad(c,0,424,0,S,[[0,"#8a5a33"],[1,"#57351e"]]);
   c.fillRect(0,424,S,S-424);
   c.strokeStyle="rgba(60,36,16,.55)"; c.lineWidth=3;
@@ -74,7 +74,7 @@ function drawNpcPortrait(npc){
   c.fillStyle=linGrad(c,0,424,0,466,[[0,shade(npc.color,0.15)],[1,shade(npc.color,-0.25)]]);
   c.fillRect(0,424,S,42);
   txt(c,npc.name+"的攤",S/2,446,27,"#fff3d6","center",900);
-  drawProps(c,npc.id,S/2+layout[1],424,4.3,1200,npc.color);
+  drawProps(c,npc.id,S/2+layout[1],424,3.5,1200,npc.color);
   /* 章字徽章 */
   c.fillStyle="#e04a4a"; ell(c,S-52,140,34,34); c.fill();
   ink(c,3,0.5); ell(c,S-52,140,34,34); c.stroke();

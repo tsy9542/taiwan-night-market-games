@@ -1,4 +1,4 @@
-/* 今晚逛夜市 — 十八仔骰子（factory：update / draw / down / up / move） */
+/* 今晚逛夜市 — dice */
 "use strict";
 
 /* 10 十八仔骰子 */
