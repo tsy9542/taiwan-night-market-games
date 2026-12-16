@@ -4,6 +4,7 @@
 /* ================= 遊戲框架 ================= */
 var W=420,H=540;
 var canvas=$("stage"), ctx=canvas.getContext("2d");
+ctx.setTransform(2,0,0,2,0,0); /* 2x 解析度繪製，座標仍為 420x540 */
 var curGame=null, curId=null, rafId=null, lastT=0, gameOver=false;
 
 function setHud(items){
@@ -102,20 +103,22 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 function bg(c,top,bottom){
   var gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,top);gr.addColorStop(1,bottom);
   c.fillStyle=gr;c.fillRect(0,0,W,H);
+  c.fillStyle="rgba(255,217,138,.16)";
+  for(var i=0;i<26;i++){
+    var lx=((i*0.6180339)%1)*W, ly=((i*0.7548777)%1)*190+12;
+    c.beginPath();c.arc(lx,ly,2.2,0,7);c.fill();
+  }
+  var vg=c.createRadialGradient(W/2,H*0.46,H*0.34,W/2,H*0.52,H*0.85);
+  vg.addColorStop(0,"rgba(8,5,26,0)");vg.addColorStop(1,"rgba(8,5,26,.42)");
+  c.fillStyle=vg;c.fillRect(0,0,W,H);
 }
 function txt(c,s,x,y,size,color,align,weight){
   c.fillStyle=color||"#fff7e8";c.font=(weight||800)+" "+size+"px 'PingFang TC','Microsoft JhengHei',sans-serif";
   c.textAlign=align||"center";c.textBaseline="middle";c.fillText(s,x,y);
 }
 function chicken(c,x,y,w,h){
-  c.fillStyle="#c97b2d";rr(c,x,y,w,h,10);c.fill();
-  c.fillStyle="#e09a45";rr(c,x+3,y+3,w-6,h-9,8);c.fill();
-  c.fillStyle="rgba(120,60,10,.55)";
-  for(var i=0;i<Math.max(2,w/26);i++){
-    c.beginPath();c.arc(x+12+i*24,y+h/2+((i%2)?-4:4),3,0,7);c.fill();
-  }
-  c.strokeStyle="#8a4d14";c.lineWidth=2;rr(c,x,y,w,h,10);c.stroke();
+  chickenPiece(c,x+w/2,y+h/2,w,h,0);
 }
 
-/* 十個遊戲的 factory 註冊表，各攤在 js/games/*.js 註冊 */
-var FACTORIES = {};
+/* ================= 十個遊戲 ================= */
+var FACTORIES={};

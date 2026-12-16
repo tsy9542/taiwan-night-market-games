@@ -1,0 +1,599 @@
+/* 今晚逛夜市 — 各攤擺設道具 drawProps 與老闆人物 drawPerson */
+"use strict";
+
+/* ---------- 人物（老闆：臉、髮型、服裝、姿勢） ---------- */
+function drawPerson(c,x,y,u,opt){
+  /* x,y = 腰部中心；u = 單位（約頭寬） */
+  var skin=opt.skin||"#f2c49b", shirt=opt.shirt||"#c94f4f", hair=opt.hair||"#2b2118";
+  /* 手臂（先畫，在身體後方一側） */
+  c.strokeStyle=shade(shirt,-0.18); c.lineCap="round";
+  c.lineWidth=u*0.34;
+  c.beginPath(); c.moveTo(x-u*0.95,y-u*1.55);
+  c.quadraticCurveTo(x-u*1.45,y-u*0.7,x-u*1.15,y+u*0.15); c.stroke();
+  c.beginPath(); c.moveTo(x+u*0.95,y-u*1.55);
+  c.quadraticCurveTo(x+u*1.5,y-u*0.75,x+(opt.armX==null?u*1.2:opt.armX),y+(opt.armY==null?u*0.1:opt.armY)); c.stroke();
+  c.fillStyle=skin;
+  ell(c,x-u*1.15,y+u*0.2,u*0.2,u*0.22); c.fill();
+  ell(c,x+(opt.armX==null?u*1.2:opt.armX),y+(opt.armY==null?u*0.1:opt.armY)+u*0.05,u*0.2,u*0.22); c.fill();
+  /* 軀幹 */
+  c.fillStyle=linGrad(c,x-u,y-u*1.9,x+u,y+u*0.6,[[0,shade(shirt,0.22)],[0.55,shirt],[1,shade(shirt,-0.3)]]);
+  poly(c,[[x-u*0.92,y-u*1.78],[x+u*0.92,y-u*1.78],[x+u*1.08,y+u*0.65],[x-u*1.08,y+u*0.65]]); c.fill();
+  if(opt.apron){
+    c.fillStyle=linGrad(c,x,y-u*1.5,x,y+u*0.65,[[0,"#fff6e2"],[1,"#e3d3ae"]]);
+    poly(c,[[x-u*0.55,y-u*1.55],[x+u*0.55,y-u*1.55],[x+u*0.72,y+u*0.65],[x-u*0.72,y+u*0.65]]); c.fill();
+    c.strokeStyle="rgba(150,120,70,.55)"; c.lineWidth=Math.max(1,u*0.05);
+    c.strokeRect(x-u*0.3,y-u*0.15,u*0.6,u*0.5);
+    c.beginPath(); c.moveTo(x-u*0.55,y-u*1.55); c.lineTo(x-u*0.2,y-u*1.95);
+    c.moveTo(x+u*0.55,y-u*1.55); c.lineTo(x+u*0.2,y-u*1.95); c.stroke();
+  }
+  /* 脖子與頭 */
+  c.fillStyle=shade(skin,-0.12); c.fillRect(x-u*0.24,y-u*2.15,u*0.48,u*0.5);
+  var hy=y-u*2.75;
+  c.fillStyle=skin; ell(c,x-u*0.78,hy+u*0.08,u*0.17,u*0.24); c.fill();
+  ell(c,x+u*0.78,hy+u*0.08,u*0.17,u*0.24); c.fill();
+  var fg=c.createRadialGradient(x-u*0.3,hy-u*0.35,u*0.2,x,hy,u*1.05);
+  fg.addColorStop(0,shade(skin,0.25)); fg.addColorStop(1,shade(skin,-0.14));
+  c.fillStyle=fg; ell(c,x,hy,u*0.78,u*0.92); c.fill();
+  /* 髮型 */
+  c.fillStyle=hair;
+  if(opt.hairStyle==="bun"){
+    ell(c,x,hy-u*1.02,u*0.34,u*0.3); c.fill();
+    c.beginPath(); c.ellipse(x,hy-u*0.34,u*0.8,u*0.62,0,Math.PI*1.02,Math.PI*1.98); c.fill();
+  }else if(opt.hairStyle==="long"){
+    poly(c,[[x-u*0.85,hy+u*1.15],[x-u*0.88,hy-u*0.55],[x,hy-u*1.05],[x+u*0.88,hy-u*0.55],[x+u*0.85,hy+u*1.15],[x+u*0.6,hy+u*0.4],[x-u*0.6,hy+u*0.4]]);
+    c.save(); c.globalCompositeOperation="destination-over"; c.restore(); c.fill();
+    c.beginPath(); c.ellipse(x,hy-u*0.4,u*0.8,u*0.6,0,Math.PI*1.05,Math.PI*1.95); c.fill();
+    c.fillStyle=fg; ell(c,x,hy+u*0.12,u*0.66,u*0.78); c.fill();
+  }else if(opt.hairStyle==="cap"){
+    c.beginPath(); c.ellipse(x,hy-u*0.42,u*0.82,u*0.58,0,Math.PI,0); c.fill();
+    c.fillStyle=shade(opt.capColor||"#2e5a7a",-0.1);
+    ell(c,x,hy-u*0.42,u*0.98,u*0.2); c.fill();
+    c.fillStyle="#fff3d6"; txt(c,opt.capChar||"",x,hy-u*0.72,u*0.42,"#fff3d6");
+  }else{ /* short */
+    c.beginPath(); c.ellipse(x,hy-u*0.36,u*0.8,u*0.64,0,Math.PI*1.03,Math.PI*1.97); c.fill();
+    ell(c,x-u*0.55,hy-u*0.62,u*0.3,u*0.26); c.fill();
+  }
+  /* 五官 */
+  var ey=hy+u*0.02;
+  c.fillStyle="#2b1c12";
+  ell(c,x-u*0.3,ey,u*0.075,u*0.11); c.fill();
+  ell(c,x+u*0.3,ey,u*0.075,u*0.11); c.fill();
+  c.fillStyle="rgba(255,255,255,.9)";
+  ell(c,x-u*0.27,ey-u*0.04,u*0.028,u*0.04); c.fill();
+  ell(c,x+u*0.33,ey-u*0.04,u*0.028,u*0.04); c.fill();
+  c.strokeStyle=shade(hair,-0.05); c.lineWidth=Math.max(1.2,u*0.07); c.lineCap="round";
+  c.beginPath(); c.moveTo(x-u*0.45,ey-u*0.3); c.quadraticCurveTo(x-u*0.3,ey-u*0.4,x-u*0.15,ey-u*0.3); c.stroke();
+  c.beginPath(); c.moveTo(x+u*0.15,ey-u*0.3); c.quadraticCurveTo(x+u*0.3,ey-u*0.4,x+u*0.45,ey-u*0.3); c.stroke();
+  c.strokeStyle="rgba(160,100,60,.7)"; c.lineWidth=Math.max(1,u*0.05);
+  c.beginPath(); c.moveTo(x,ey+u*0.12); c.quadraticCurveTo(x+u*0.08,ey+u*0.3,x,ey+u*0.36); c.stroke();
+  c.strokeStyle="#a34a3a"; c.lineWidth=Math.max(1.4,u*0.09);
+  c.beginPath(); c.arc(x,hy+u*0.42,u*0.3,Math.PI*0.15,Math.PI*0.85); c.stroke();
+  c.fillStyle="rgba(255,140,130,.4)";
+  ell(c,x-u*0.52,hy+u*0.36,u*0.16,u*0.1); c.fill();
+  ell(c,x+u*0.52,hy+u*0.36,u*0.16,u*0.1); c.fill();
+  if(opt.glasses){
+    c.strokeStyle="rgba(60,40,30,.85)"; c.lineWidth=Math.max(1.2,u*0.06);
+    ell(c,x-u*0.3,ey,u*0.24,u*0.22); c.stroke();
+    ell(c,x+u*0.3,ey,u*0.24,u*0.22); c.stroke();
+    c.beginPath(); c.moveTo(x-u*0.06,ey); c.lineTo(x+u*0.06,ey); c.stroke();
+  }
+  if(opt.earring){
+    c.fillStyle="#ffd166";
+    ell(c,x-u*0.8,hy+u*0.38,u*0.09,u*0.13); c.fill();
+    ell(c,x+u*0.8,hy+u*0.38,u*0.09,u*0.13); c.fill();
+  }
+}
+var SLOGANS={tower:"香酥現炸",treasure:"撈到賺到",balloon:"百發百中",rings:"套中大獎",
+  pearls:"珍珠現煮",shrimp:"現釣現烤",claw:"夾到帶走",pinball:"彈珠換香腸",steak:"鐵板滋滋",dice:"十八仔拚輸贏"};
+var VENDORS={
+  tower:{shirt:"#e4572e",apron:true,hairStyle:"cap",capColor:"#b3541e",capChar:"雞"},
+  treasure:{shirt:"#2e86ab",apron:true,hairStyle:"short"},
+  balloon:{shirt:"#c94f7c",hairStyle:"bun",hair:"#3a2418"},
+  rings:{shirt:"#3d8b5f",apron:true,hairStyle:"cap",capColor:"#2e6b4a",capChar:"圈"},
+  pearls:{shirt:"#8e5bb5",apron:true,hairStyle:"bun",hair:"#241a12"},
+  shrimp:{shirt:"#d98a2b",apron:true,hairStyle:"cap",capColor:"#8a5a1e",capChar:"蝦"},
+  claw:{shirt:"#4a6fd4",hairStyle:"short"},
+  pinball:{shirt:"#b03a3a",apron:true,hairStyle:"short",hair:"#4a3220"},
+  steak:{shirt:"#5a3a2e",apron:true,hairStyle:"cap",capColor:"#3a2a22",capChar:"牛"},
+  dice:{shirt:"#5b7a2e",hairStyle:"short"},
+  tofu:{shirt:"#7a5c8b",apron:true,hairStyle:"bun",hair:"#cfd2d8",glasses:true,skin:"#f0bd93"},
+  fortune:{shirt:"#6b4a8b",hairStyle:"long",hair:"#1e1428",earring:true},
+  drink:{shirt:"#2e7a6b",apron:true,hairStyle:"cap",capColor:"#1e5a4e",capChar:"茶"},
+  artist:{shirt:"#31456b",hairStyle:"short",hair:"#191410"}
+};
+
+/* ---------- 蒸氣 ---------- */
+function drawSteam(c,x,y,u,t,seed,n){
+  c.save(); c.lineCap="round";
+  for(var i=0;i<(n||3);i++){
+    var ph=(t*0.00045+seed+i*0.33)%1;
+    var sx=x+(i-(n-1)/2)*u*0.9+Math.sin(ph*9+seed*7)*u*0.35;
+    var sy=y-ph*u*3.4;
+    c.strokeStyle="rgba(255,250,240,"+(0.5*(1-ph)).toFixed(3)+")";
+    c.lineWidth=u*(0.32+ph*0.5);
+    c.beginPath(); c.moveTo(sx,sy+u*0.8);
+    c.quadraticCurveTo(sx+u*0.5,sy+u*0.2,sx,sy-u*0.7); c.stroke();
+  }
+  c.restore();
+}
+
+/* ---------- 各攤擺設道具（x,y=攤台面中心，u=攤寬/100） ---------- */
+function drawProps(c,id,x,y,u,t,color){
+  var i,j;
+  if(id==="tower"){
+    /* 炸鍋 */
+    c.fillStyle=linGrad(c,x-26*u,y-16*u,x-4*u,y,[[0,"#9aa3b2"],[0.5,"#5d6675"],[1,"#39404d"]]);
+    poly(c,[[x-27*u,y-15*u],[x-3*u,y-15*u],[x-6*u,y],[x-24*u,y]]); c.fill();
+    c.fillStyle=linGrad(c,x-27*u,y-17*u,x-3*u,y-13*u,[[0,"#f7b733"],[1,"#d9822b"]]);
+    ell(c,x-15*u,y-15*u,12*u,3.2*u); c.fill();
+    c.fillStyle="rgba(255,240,200,.85)";
+    for(i=0;i<9;i++){ ell(c,x-15*u+Math.sin(i*2.4+t*0.004)*8*u,y-15*u+Math.cos(i*3.1)*1.6*u,(1+((i*7)%3)*0.5)*u,(0.7+((i*5)%3)*0.4)*u); c.fill(); }
+    chickenPiece(c,x-15*u,y-19*u,13*u,7*u,-0.15);
+    drawSteam(c,x-15*u,y-21*u,u*1.1,t,0.2,3);
+    /* 瀝油架 + 雞排 */
+    c.strokeStyle="#8b95a5"; c.lineWidth=Math.max(1,u*0.55);
+    for(i=0;i<4;i++){ c.beginPath(); c.moveTo(x+2*u,y-(2+i*2.4)*u); c.lineTo(x+24*u,y-(2+i*2.4)*u); c.stroke(); }
+    chickenPiece(c,x+8*u,y-11*u,15*u,8*u,0.1);
+    chickenPiece(c,x+19*u,y-9*u,14*u,7.5*u,-0.12);
+    chickenPiece(c,x+13*u,y-16*u,13*u,7*u,0.05);
+    /* 調味粉罐 */
+    [[27,"#e04a4a","辣"],[34,"#f2c14e","椒"]].forEach(function(s){
+      c.fillStyle=linGrad(c,x+s[0]*u,y-11*u,x+(s[0]+6)*u,y,[[0,"#f4f6f8"],[1,"#c3cad4"]]);
+      rr(c,x+s[0]*u,y-11*u,6*u,11*u,1.6*u); c.fill();
+      c.fillStyle=s[1]; rr(c,x+s[0]*u,y-13.5*u,6*u,3*u,1.2*u); c.fill();
+      txt(c,s[2],x+(s[0]+3)*u,y-5.5*u,4.4*u,"#7a2d12");
+    });
+  }
+  else if(id==="treasure"){
+    /* 水池 */
+    c.fillStyle=linGrad(c,x,y-20*u,x,y,[[0,"rgba(90,180,220,.55)"],[1,"rgba(30,110,160,.8)"]]);
+    rr(c,x-34*u,y-20*u,68*u,20*u,3*u); c.fill();
+    c.strokeStyle="rgba(200,240,255,.8)"; c.lineWidth=Math.max(1,u*0.7);
+    c.beginPath();
+    for(i=0;i<=20;i++) c.lineTo(x-33*u+i*3.3*u,y-19*u+Math.sin(i*1.4+t*0.005)*1.1*u);
+    c.stroke();
+    /* 漂浮寶物 */
+    c.fillStyle="#e04a4a"; rr(c,x-24*u,y-17*u,9*u,12*u,1.5*u); c.fill();
+    c.fillStyle="#ffd166"; ell(c,x-19.5*u,y-11*u,2.6*u,2.6*u); c.fill();
+    plushBall(c,x-2*u,y-13*u,7*u,"#f2c6d8");
+    c.fillStyle=linGrad(c,x+12*u,y-16*u,x+19*u,y-6*u,[[0,"#ffd166"],[1,"#e09a2b"]]);
+    ell(c,x+15*u,y-11*u,6*u,6*u); c.fill();
+    txt(c,"寶",x+15*u,y-11*u,6.5*u,"#7a2d12");
+    c.fillStyle="rgba(255,255,255,.35)";
+    ell(c,x-8*u,y-8*u,10*u,1.6*u); c.fill(); ell(c,x+20*u,y-5*u,8*u,1.3*u); c.fill();
+    c.strokeStyle="rgba(220,245,255,.9)"; c.lineWidth=Math.max(1.2,u*0.8);
+    rr(c,x-34*u,y-20*u,68*u,20*u,3*u); c.stroke();
+    /* 撈網 */
+    c.strokeStyle="#8a5a33"; c.lineWidth=Math.max(1.4,u*1.1); c.lineCap="round";
+    c.beginPath(); c.moveTo(x+36*u,y-30*u); c.lineTo(x+16*u,y-15*u); c.stroke();
+    c.strokeStyle="#e8f6ff"; c.lineWidth=Math.max(1.2,u*0.8);
+    ell(c,x+12*u,y-14*u,7*u,4.6*u); c.stroke();
+    c.strokeStyle="rgba(232,246,255,.55)"; c.lineWidth=Math.max(0.7,u*0.4);
+    for(i=-2;i<=2;i++){ c.beginPath(); c.moveTo(x+(12+i*2.6)*u,y-18*u); c.lineTo(x+(12+i*2.6)*u,y-10*u); c.stroke(); }
+  }
+  else if(id==="balloon"){
+    /* 氣球牆 */
+    c.fillStyle=linGrad(c,x,y-46*u,x,y,[[0,"#4a2450"],[1,"#33173c"]]);
+    rr(c,x-36*u,y-46*u,72*u,46*u,3*u); c.fill();
+    c.strokeStyle="rgba(255,217,138,.5)"; c.lineWidth=Math.max(1,u*0.6);
+    rr(c,x-36*u,y-46*u,72*u,46*u,3*u); c.stroke();
+    var cols=["#ff6b6b","#ffd166","#6bcb77","#4d96ff","#ff9ecb","#ff9d5c"];
+    for(j=0;j<3;j++) for(i=0;i<5;i++){
+      var bx=x-27*u+i*13.5*u, by=y-38*u+j*13*u, col=cols[(i+j*2)%6];
+      if(i===3&&j===1){ /* 被射破的位置 + 飛鏢 */
+        c.strokeStyle="#ffd98a"; c.lineWidth=Math.max(1.2,u*0.8);
+        c.beginPath(); c.moveTo(bx+7*u,by-8*u); c.lineTo(bx,by); c.stroke();
+        c.fillStyle="#e04a4a"; poly(c,[[bx+7*u,by-8*u],[bx+11*u,by-11*u],[bx+9*u,by-5*u]]); c.fill();
+        continue;
+      }
+      var bg2=c.createRadialGradient(bx-2.4*u,by-3*u,u,bx,by,7*u);
+      bg2.addColorStop(0,shade(col,0.55)); bg2.addColorStop(0.6,col); bg2.addColorStop(1,shade(col,-0.35));
+      c.fillStyle=bg2; ell(c,bx,by,5.6*u,6.6*u); c.fill();
+      c.fillStyle="rgba(255,255,255,.75)"; ell(c,bx-2*u,by-2.8*u,1.5*u,2.3*u); c.fill();
+      c.strokeStyle="rgba(255,255,255,.5)"; c.lineWidth=Math.max(0.7,u*0.4);
+      c.beginPath(); c.moveTo(bx,by+6.6*u); c.quadraticCurveTo(bx+1.6*u,by+9*u,bx,by+11*u); c.stroke();
+    }
+  }
+  else if(id==="rings"){
+    /* 獎品陣列 */
+    var prizes=[["#e04a4a","酒"],["#2e86ab","茶"],["#f2c14e","糖"],["#6bcb77","果"],["#c94f7c","娃"]];
+    prizes.forEach(function(p,i2){
+      var px=x-30*u+i2*15*u, ph=(i2%2?17:21)*u;
+      c.fillStyle=linGrad(c,px,y-ph,px+9*u,y,[[0,shade(p[0],0.3)],[1,shade(p[0],-0.3)]]);
+      rr(c,px,y-ph,9*u,ph,2*u); c.fill();
+      c.fillStyle="#fff3d6"; rr(c,px+1.4*u,y-ph+4*u,6.2*u,7*u,1*u); c.fill();
+      txt(c,p[1],px+4.5*u,y-ph+7.6*u,5*u,"#7a2d12");
+      c.fillStyle=shade(p[0],-0.45); c.fillRect(px+2.6*u,y-ph-3*u,3.8*u,3.4*u);
+    });
+    /* 彩色圈圈 */
+    [["#ff6b6b",-26,-24],["#ffd166",2,-30],["#4d96ff",27,-22]].forEach(function(r){
+      c.strokeStyle=r[0]; c.lineWidth=Math.max(1.6,u*1.7);
+      ell(c,x+r[1]*u,y+r[2]*u,8.5*u,3.4*u); c.stroke();
+      c.strokeStyle="rgba(255,255,255,.65)"; c.lineWidth=Math.max(0.8,u*0.6);
+      c.beginPath(); c.ellipse(x+r[1]*u,y+r[2]*u,8.5*u,3.4*u,0,Math.PI*1.1,Math.PI*1.6); c.stroke();
+    });
+  }
+  else if(id==="pearls"){
+    /* 飲料桶 */
+    c.fillStyle=linGrad(c,x-36*u,y-26*u,x-16*u,y,[[0,"#d7dee8"],[0.5,"#9aa9bc"],[1,"#6b7a8f"]]);
+    rr(c,x-36*u,y-26*u,19*u,26*u,3*u); c.fill();
+    c.fillStyle="rgba(217,160,91,.85)"; rr(c,x-34.5*u,y-17*u,16*u,15.5*u,2*u); c.fill();
+    c.fillStyle="#39404d"; c.fillRect(x-28.5*u,y-8*u,4*u,5*u);
+    txt(c,"茶",x-26.5*u,y-21*u,6*u,"#31456b");
+    /* 珍珠 jar */
+    c.fillStyle="rgba(220,240,255,.4)"; rr(c,x+24*u,y-15*u,13*u,15*u,2.5*u); c.fill();
+    c.fillStyle="#2b1a12";
+    for(i=0;i<8;i++){ ell(c,x+(27+(i%3)*3.6)*u,y-(3+Math.floor(i/3)*3.4)*u,1.8*u,1.8*u); c.fill(); }
+    c.strokeStyle="rgba(220,240,255,.85)"; c.lineWidth=Math.max(1,u*0.6);
+    rr(c,x+24*u,y-15*u,13*u,15*u,2.5*u); c.stroke();
+    /* 大珍奶杯 */
+    teaCup(c,x+2*u,y,15*u,30*u);
+  }
+  else if(id==="shrimp"){
+    /* 水槽 */
+    c.fillStyle=linGrad(c,x,y-18*u,x,y,[[0,"rgba(90,190,220,.5)"],[1,"rgba(24,90,130,.85)"]]);
+    rr(c,x-35*u,y-18*u,70*u,18*u,3*u); c.fill();
+    c.strokeStyle="rgba(200,240,255,.85)"; c.lineWidth=Math.max(1,u*0.7);
+    c.beginPath();
+    for(i=0;i<=20;i++) c.lineTo(x-34*u+i*3.4*u,y-17.4*u+Math.sin(i*1.2+t*0.006)*1*u);
+    c.stroke();
+    shrimpShape(c,x-18*u,y-8*u,8*u,1); shrimpShape(c,x+4*u,y-6*u,7*u,-1); shrimpShape(c,x+20*u,y-10*u,6*u,1);
+    c.fillStyle="rgba(255,255,255,.55)";
+    for(i=0;i<7;i++){ ell(c,x-26*u+i*9*u,y-(4+((i*37+t*0.01)%11))*u,0.9*u,0.9*u); c.fill(); }
+    c.strokeStyle="rgba(220,245,255,.9)"; rr(c,x-35*u,y-18*u,70*u,18*u,3*u); c.stroke();
+    /* 釣竿與浮標 */
+    c.strokeStyle="#8a5a33"; c.lineWidth=Math.max(1.4,u*1.1); c.lineCap="round";
+    c.beginPath(); c.moveTo(x-38*u,y-34*u); c.quadraticCurveTo(x-6*u,y-40*u,x+16*u,y-30*u); c.stroke();
+    c.strokeStyle="rgba(255,255,255,.85)"; c.lineWidth=Math.max(0.8,u*0.45);
+    c.beginPath(); c.moveTo(x+16*u,y-30*u); c.lineTo(x+16*u,y-16*u); c.stroke();
+    c.fillStyle="#ff6b6b"; ell(c,x+16*u,y-15*u,2.2*u,3.4*u); c.fill();
+    c.fillStyle="#fff7e8"; c.fillRect(x+13.8*u,y-16*u,4.4*u,1.8*u);
+  }
+  else if(id==="claw"){
+    /* 玻璃機台 */
+    c.fillStyle=linGrad(c,x-30*u,y-48*u,x+30*u,y,[[0,"#5a74c9"],[0.5,"#3d55a8"],[1,"#2a3a78"]]);
+    rr(c,x-30*u,y-48*u,60*u,48*u,4*u); c.fill();
+    c.fillStyle=linGrad(c,x,y-40*u,x,y-10*u,[[0,"rgba(190,225,255,.4)"],[1,"rgba(120,170,230,.18)"]]);
+    rr(c,x-26*u,y-40*u,52*u,30*u,3*u); c.fill();
+    plushBall(c,x-16*u,y-16*u,8.5*u,"#c98a5b"); plushBall(c,x-1*u,y-14*u,7.5*u,"#f2c6d8");
+    plushBall(c,x+14*u,y-16*u,8*u,"#a8c8ec"); plushBall(c,x+6*u,y-22*u,6.5*u,"#ffd166");
+    plushBall(c,x-9*u,y-23*u,6*u,"#b5e3b8");
+    /* 夾爪 */
+    c.strokeStyle="#dfe6f2"; c.lineWidth=Math.max(1.2,u*0.9);
+    c.beginPath(); c.moveTo(x+4*u,y-40*u); c.lineTo(x+4*u,y-31*u); c.stroke();
+    c.fillStyle="#dfe6f2"; rr(c,x-1*u,y-32*u,10*u,4*u,1.5*u); c.fill();
+    c.lineWidth=Math.max(1.2,u*1);
+    [[-1],[0],[1]].forEach(function(s){
+      c.beginPath(); c.moveTo(x+(4+s[0]*4)*u,y-28*u);
+      c.quadraticCurveTo(x+(4+s[0]*8)*u,y-23*u,x+(4+s[0]*5)*u,y-19*u); c.stroke();
+    });
+    /* 玻璃反光 */
+    c.fillStyle="rgba(255,255,255,.16)";
+    poly(c,[[x-22*u,y-40*u],[x-10*u,y-40*u],[x-20*u,y-10*u],[x-26*u,y-10*u]]); c.fill();
+    /* 燈泡跑馬燈 + 操作台 */
+    for(i=0;i<7;i++){
+      var on=(Math.floor(t*0.004)+i)%2===0;
+      c.fillStyle=on?"#ffd166":"#8a6a2e";
+      ell(c,x-24*u+i*8*u,y-44*u,1.9*u,1.9*u); c.fill();
+      if(on) glow(c,GLOW_WARM,x-24*u+i*8*u,y-44*u,5*u,0.55);
+    }
+    c.fillStyle="#22305e"; rr(c,x-26*u,y-9*u,52*u,9*u,2*u); c.fill();
+    c.strokeStyle="#dfe6f2"; c.lineWidth=Math.max(1.2,u*0.9);
+    c.beginPath(); c.moveTo(x-14*u,y-2*u); c.lineTo(x-16*u,y-8*u); c.stroke();
+    c.fillStyle="#e04a4a"; ell(c,x-16.4*u,y-9*u,2.6*u,2.6*u); c.fill();
+    c.fillStyle="#ffd166"; ell(c,x+12*u,y-4.5*u,3.4*u,2.2*u); c.fill();
+    c.fillStyle="#6bcb77"; ell(c,x+21*u,y-4.5*u,3.4*u,2.2*u); c.fill();
+  }
+  else if(id==="pinball"){
+    /* 木框台面（斜面） */
+    c.fillStyle=linGrad(c,x-32*u,y-34*u,x+32*u,y,[[0,"#a06a3a"],[1,"#6e4423"]]);
+    poly(c,[[x-26*u,y-36*u],[x+26*u,y-36*u],[x+34*u,y],[x-34*u,y]]); c.fill();
+    c.fillStyle=linGrad(c,x,y-34*u,x,y-2*u,[[0,"#7a3a4d"],[1,"#54263a"]]);
+    poly(c,[[x-22*u,y-33*u],[x+22*u,y-33*u],[x+29*u,y-3*u],[x-29*u,y-3*u]]); c.fill();
+    c.fillStyle="#ffd98a";
+    for(j=0;j<4;j++) for(i=0;i<5;i++){
+      ell(c,x+(-17+i*8.5+(j%2)*4)*u,y-(28-j*6)*u,1.15*u,1.15*u); c.fill();
+    }
+    var slots=["#e04a4a","#f2c14e","#6bcb77","#4d96ff","#c94f7c"];
+    slots.forEach(function(col,i2){
+      c.fillStyle=col; rr(c,x+(-27+i2*11)*u,y-8*u,9.5*u,5.5*u,1*u); c.fill();
+    });
+    /* 彈珠 */
+    var bx=x+Math.sin(t*0.0022)*14*u, by=y-24*u+Math.abs(Math.sin(t*0.0037))*12*u;
+    var bg3=c.createRadialGradient(bx-1.4*u,by-1.6*u,u*0.4,bx,by,3.4*u);
+    bg3.addColorStop(0,"#ffffff"); bg3.addColorStop(0.55,"#c9d2e0"); bg3.addColorStop(1,"#77839a");
+    c.fillStyle=bg3; ell(c,bx,by,3.3*u,3.3*u); c.fill();
+    glow(c,GLOW_WARM,x,y-20*u,26*u,0.28);
+  }
+  else if(id==="steak"){
+    /* 鐵板 */
+    c.fillStyle=linGrad(c,x-34*u,y-14*u,x+34*u,y,[[0,"#4a4a55"],[0.5,"#2b2b33"],[1,"#17171d"]]);
+    ell(c,x,y-7*u,35*u,10.5*u); c.fill();
+    c.strokeStyle="rgba(200,205,220,.5)"; c.lineWidth=Math.max(1,u*0.7);
+    ell(c,x,y-7.6*u,33*u,9.4*u); c.stroke();
+    /* 牛排 */
+    c.fillStyle=linGrad(c,x-20*u,y-16*u,x+6*u,y-2*u,[[0,"#a85a44"],[0.6,"#7e3e2c"],[1,"#5c2b1e"]]);
+    c.beginPath(); c.ellipse(x-7*u,y-9*u,17*u,7.5*u,-0.1,0,7); c.fill();
+    c.fillStyle="rgba(255,226,196,.8)";
+    c.beginPath(); c.ellipse(x-13*u,y-10.5*u,6*u,2.8*u,-0.15,0,7); c.fill();
+    c.strokeStyle="rgba(46,20,10,.75)"; c.lineWidth=Math.max(1.2,u*1.1); c.lineCap="round";
+    for(i=-2;i<=2;i++){ c.beginPath(); c.moveTo(x+(-16+i*6)*u,y-14.5*u); c.lineTo(x+(-11+i*6)*u,y-4*u); c.stroke(); }
+    /* 荷包蛋 + 麵 */
+    c.fillStyle="#fffaf0";
+    c.beginPath(); c.ellipse(x+19*u,y-8*u,9*u,5*u,0.2,0,7); c.fill();
+    var yg=c.createRadialGradient(x+18*u,y-9.4*u,u*0.4,x+19*u,y-8.6*u,3.6*u);
+    yg.addColorStop(0,"#ffe08a"); yg.addColorStop(1,"#f29b2e");
+    c.fillStyle=yg; ell(c,x+19*u,y-8.6*u,3.6*u,2.9*u); c.fill();
+    c.strokeStyle="#f2d492"; c.lineWidth=Math.max(1,u*0.9);
+    for(i=0;i<4;i++){ c.beginPath(); c.arc(x+(12+i*4)*u,y-3.4*u,2.6*u,Math.PI,0); c.stroke(); }
+    drawSteam(c,x-4*u,y-17*u,u*1.25,t,0.55,4);
+    /* 醬料瓶 */
+    c.fillStyle="#e04a4a"; rr(c,x+30*u,y-14*u,5.5*u,14*u,2*u); c.fill();
+    c.fillStyle="#fff3d6"; c.fillRect(x+31.4*u,y-17*u,2.8*u,3.4*u);
+  }
+  else if(id==="dice"){
+    /* 桌布 + 碗公 */
+    c.fillStyle=linGrad(c,x-36*u,y-8*u,x+36*u,y,[[0,"#a83a3a"],[1,"#7e2828"]]);
+    poly(c,[[x-30*u,y-9*u],[x+30*u,y-9*u],[x+37*u,y],[x-37*u,y]]); c.fill();
+    c.fillStyle="rgba(255,217,138,.8)";
+    for(i=0;i<7;i++){ ell(c,x-27*u+i*9*u,y-4.5*u,1.1*u,1.1*u); c.fill(); }
+    c.fillStyle=linGrad(c,x-16*u,y-16*u,x+16*u,y-6*u,[[0,"#f4f6f8"],[1,"#b9c2cf"]]);
+    c.beginPath(); c.ellipse(x,y-13*u,17*u,5.4*u,0,0,Math.PI); c.fill();
+    c.fillStyle="#31456b"; ell(c,x,y-13*u,17*u,5.4*u); c.fill();
+    c.fillStyle="#e9eef5"; ell(c,x,y-13.4*u,14.6*u,4.2*u); c.fill();
+    dieCube(c,x-8*u,y-19*u,7.5*u,6); dieCube(c,x+3*u,y-21*u,7.5*u,1); dieCube(c,x+13*u,y-17*u,6.5*u,4);
+    /* 籌碼/硬幣 */
+    for(i=0;i<3;i++){
+      c.fillStyle=i%2?"#ffd166":"#f2b93c";
+      ell(c,x-27*u,y-(2.5+i*2.2)*u,5*u,2*u); c.fill();
+      c.strokeStyle="#b97f1e"; c.lineWidth=Math.max(0.8,u*0.5);
+      ell(c,x-27*u,y-(2.5+i*2.2)*u,5*u,2*u); c.stroke();
+    }
+    txt(c,"香腸",x+27*u,y-6*u,5.4*u,"#ffe9bd");
+    c.fillStyle="#c96a4a"; rr(c,x+19*u,y-13*u,16*u,4.6*u,2.3*u); c.fill();
+    c.strokeStyle="rgba(255,230,200,.8)"; c.lineWidth=Math.max(0.8,u*0.6);
+    for(i=0;i<3;i++){ c.beginPath(); c.moveTo(x+(23+i*4.5)*u,y-13*u); c.lineTo(x+(24.5+i*4.5)*u,y-8.6*u); c.stroke(); }
+  }
+  else if(id==="tofu"){
+    /* 臭豆腐鍋 */
+    c.fillStyle=linGrad(c,x-26*u,y-17*u,x+2*u,y,[[0,"#8b95a5"],[0.5,"#5d6675"],[1,"#39404d"]]);
+    poly(c,[[x-27*u,y-16*u],[x+1*u,y-16*u],[x-3*u,y],[x-23*u,y]]); c.fill();
+    c.fillStyle=linGrad(c,x-27*u,y-18*u,x+1*u,y-14*u,[[0,"#c98a3a"],[1,"#9a6425"]]);
+    ell(c,x-13*u,y-16*u,14*u,3.6*u); c.fill();
+    for(i=0;i<5;i++){
+      c.fillStyle=i%2?"#e8b45c":"#d99a3e";
+      rr(c,x+(-23+i*5.4)*u,y-(19+(i%2)*1.6)*u,5*u,4.6*u,1*u); c.fill();
+      c.strokeStyle="rgba(140,90,30,.7)"; c.lineWidth=Math.max(0.7,u*0.45);
+      rr(c,x+(-23+i*5.4)*u,y-(19+(i%2)*1.6)*u,5*u,4.6*u,1*u); c.stroke();
+    }
+    drawSteam(c,x-13*u,y-21*u,u*1.15,t,0.8,3);
+    /* 泡菜罐 + 辣椒醬 */
+    c.fillStyle="rgba(220,240,255,.4)"; rr(c,x+7*u,y-16*u,13*u,16*u,2.5*u); c.fill();
+    c.fillStyle="#a8c66b";
+    for(i=0;i<6;i++){ ell(c,x+(10+(i%3)*3.8)*u,y-(4+Math.floor(i/3)*5)*u,2.1*u,2.6*u); c.fill(); }
+    c.strokeStyle="rgba(220,240,255,.85)"; c.lineWidth=Math.max(1,u*0.6);
+    rr(c,x+7*u,y-16*u,13*u,16*u,2.5*u); c.stroke();
+    c.fillStyle="#c93a2e"; rr(c,x+24*u,y-13*u,6*u,13*u,2*u); c.fill();
+    txt(c,"辣",x+27*u,y-6.5*u,5*u,"#fff3d6");
+    txt(c,"泡菜",x+13.5*u,y-19*u,5*u,"#ffe9bd");
+  }
+  else if(id==="fortune"){
+    /* 占卜桌布 */
+    c.fillStyle=linGrad(c,x-36*u,y-9*u,x+36*u,y,[[0,"#5a3a7d"],[1,"#3d2660"]]);
+    poly(c,[[x-30*u,y-9*u],[x+30*u,y-9*u],[x+37*u,y],[x-37*u,y]]); c.fill();
+    c.fillStyle="#ffd98a";
+    [[-24,-5],[-8,-3],[10,-5],[25,-3]].forEach(function(s){
+      c.beginPath();
+      for(i=0;i<5;i++){ var a=-Math.PI/2+i*Math.PI*4/5;
+        c.lineTo(x+s[0]*u+Math.cos(a)*2*u,y+s[1]*u+Math.sin(a)*2*u); }
+      c.closePath(); c.fill();
+    });
+    /* 水晶球 */
+    glow(c,GLOW_COOL,x-8*u,y-20*u,17*u,0.75);
+    var cg=c.createRadialGradient(x-12*u,y-25*u,u,x-8*u,y-20*u,11*u);
+    cg.addColorStop(0,"rgba(255,255,255,.95)"); cg.addColorStop(0.4,"rgba(170,210,255,.75)");
+    cg.addColorStop(1,"rgba(90,110,220,.85)");
+    c.fillStyle=cg; ell(c,x-8*u,y-20*u,10.5*u,10.5*u); c.fill();
+    c.fillStyle="rgba(255,255,255,.9)"; ell(c,x-12*u,y-24.5*u,2.6*u,3.6*u); c.fill();
+    c.fillStyle="#8a6a2e"; poly(c,[[x-15*u,y-11*u],[x-1*u,y-11*u],[x-3*u,y-6*u],[x-13*u,y-6*u]]); c.fill();
+    /* 籤筒 */
+    c.fillStyle=linGrad(c,x+14*u,y-18*u,x+27*u,y,[[0,"#a06a3a"],[1,"#6e4423"]]);
+    rr(c,x+14*u,y-18*u,13*u,18*u,2*u); c.fill();
+    c.strokeStyle="#e8cf9e"; c.lineWidth=Math.max(1,u*0.8); c.lineCap="round";
+    for(i=0;i<6;i++){ c.beginPath(); c.moveTo(x+(16.5+i*1.9)*u,y-17*u);
+      c.lineTo(x+(15.5+i*2.2)*u,y-(25+((i*13)%5))*u); c.stroke(); }
+    c.fillStyle="#e04a4a"; ell(c,x+20.5*u,y-9*u,4.4*u,4.4*u); c.fill();
+    txt(c,"籤",x+20.5*u,y-9*u,5.4*u,"#fff3d6");
+    /* 牌卡扇 */
+    for(i=-1;i<=1;i++){
+      c.save(); c.translate(x-27*u,y-3*u); c.rotate(i*0.32);
+      c.fillStyle="#fff7e8"; rr(c,-4.5*u,-13*u,9*u,13*u,1.4*u); c.fill();
+      c.strokeStyle="#8e5bb5"; c.lineWidth=Math.max(0.8,u*0.55);
+      rr(c,-3.4*u,-11.8*u,6.8*u,10.6*u,1*u); c.stroke();
+      c.fillStyle="#8e5bb5"; ell(c,0,-6.5*u,1.9*u,1.9*u); c.fill();
+      c.restore();
+    }
+  }
+  else if(id==="drink"){
+    /* 兩個飲料桶 */
+    [["#7a9a4d","青草",-34],["#d98a2b","冬瓜",-9]].forEach(function(d){
+      c.fillStyle=linGrad(c,x+d[2]*u,y-30*u,x+(d[2]+21)*u,y,[[0,"#e6ecf3"],[0.5,"#aab7c8"],[1,"#77879c"]]);
+      rr(c,x+d[2]*u,y-30*u,21*u,30*u,3.5*u); c.fill();
+      c.fillStyle=d[0]; c.globalAlpha=0.82;
+      rr(c,x+(d[2]+2)*u,y-19*u,17*u,17*u,2.5*u); c.fill(); c.globalAlpha=1;
+      c.fillStyle="rgba(255,255,255,.5)"; c.fillRect(x+(d[2]+3.5)*u,y-28*u,3.4*u,26*u);
+      c.fillStyle="#39404d"; c.fillRect(x+(d[2]+8)*u,y-7*u,5*u,6*u);
+      txt(c,d[1],x+(d[2]+10.5)*u,y-24.5*u,6*u,"#31456b");
+    });
+    /* 杯子疊 + 吸管 */
+    for(i=0;i<3;i++){
+      c.fillStyle="rgba(255,248,232,.92)";
+      poly(c,[[x+19*u,y-(4+i*4.6)*u],[x+30*u,y-(4+i*4.6)*u],[x+28.4*u,y-(0.5+i*4.6)*u],[x+20.6*u,y-(0.5+i*4.6)*u]]); c.fill();
+      c.strokeStyle="rgba(160,130,90,.6)"; c.lineWidth=Math.max(0.7,u*0.45); c.stroke();
+    }
+    c.strokeStyle="#e04a4a"; c.lineWidth=Math.max(1.2,u*1); c.lineCap="round";
+    for(i=0;i<4;i++){ c.beginPath(); c.moveTo(x+(33+i*1.8)*u,y-2*u);
+      c.lineTo(x+(31+i*2.4)*u,y-17*u); c.stroke(); }
+    teaCup(c,x+24*u,y-13*u,8*u,15*u);
+  }
+  else if(id==="artist"){
+    /* 音箱 + 打賞罐（吉他在人物身上另畫） */
+    c.fillStyle=linGrad(c,x-34*u,y-24*u,x-12*u,y,[[0,"#3a3f4d"],[1,"#1d2029"]]);
+    rr(c,x-34*u,y-24*u,22*u,24*u,3*u); c.fill();
+    c.strokeStyle="rgba(255,217,138,.55)"; c.lineWidth=Math.max(1,u*0.6);
+    rr(c,x-34*u,y-24*u,22*u,24*u,3*u); c.stroke();
+    c.fillStyle="#14161d"; ell(c,x-23*u,y-11*u,7.6*u,7.6*u); c.fill();
+    c.strokeStyle="#5d6675"; ell(c,x-23*u,y-11*u,5*u,5*u); c.stroke();
+    ell(c,x-23*u,y-11*u,2.2*u,2.2*u); c.stroke();
+    c.fillStyle="#ffd166"; ell(c,x-28*u,y-20.5*u,1.3*u,1.3*u); c.fill();
+    c.fillStyle="#6bcb77"; ell(c,x-23*u,y-20.5*u,1.3*u,1.3*u); c.fill();
+    /* 麥克風架 */
+    c.strokeStyle="#2b2f3a"; c.lineWidth=Math.max(1.4,u*1.1); c.lineCap="round";
+    c.beginPath(); c.moveTo(x+26*u,y); c.lineTo(x+22*u,y-30*u); c.stroke();
+    c.beginPath(); c.moveTo(x+20*u,y); c.lineTo(x+26*u,y); c.lineTo(x+32*u,y); c.stroke();
+    c.save(); c.translate(x+21*u,y-32*u); c.rotate(-0.6);
+    c.fillStyle="#39404d"; rr(c,-2.4*u,-7*u,4.8*u,9*u,2.2*u); c.fill();
+    c.fillStyle="#9aa3b2"; ell(c,0,-7*u,3.2*u,3.6*u); c.fill();
+    c.strokeStyle="rgba(60,66,80,.8)"; c.lineWidth=Math.max(0.6,u*0.4);
+    for(i=-1;i<=1;i++){ c.beginPath(); c.moveTo(i*1.8*u,-10*u); c.lineTo(i*1.8*u,-4.4*u); c.stroke(); }
+    c.restore();
+    /* 打賞罐 */
+    c.fillStyle="rgba(220,240,255,.4)"; rr(c,x+8*u,y-13*u,11*u,13*u,2*u); c.fill();
+    c.fillStyle="#ffd166";
+    for(i=0;i<5;i++){ ell(c,x+(11+(i%2)*4.4)*u,y-(3+Math.floor(i/2)*2.6)*u,2.6*u,1.1*u); c.fill(); }
+    c.strokeStyle="rgba(220,240,255,.85)"; c.lineWidth=Math.max(1,u*0.6);
+    rr(c,x+8*u,y-13*u,11*u,13*u,2*u); c.stroke();
+    txt(c,"打賞",x+13.5*u,y-16*u,5*u,"#ffe9bd");
+  }
+}
+function chickenPiece(c,x,y,w,h,rot){
+  c.save(); c.translate(x,y); c.rotate(rot||0);
+  var gr=c.createRadialGradient(-w*0.2,-h*0.3,w*0.1,0,0,w*0.62);
+  gr.addColorStop(0,"#f0b45c"); gr.addColorStop(0.6,"#d98a35"); gr.addColorStop(1,"#a85f1e");
+  c.fillStyle=gr;
+  c.beginPath();
+  c.moveTo(-w/2,0);
+  c.quadraticCurveTo(-w/2,-h*0.62,-w*0.18,-h/2);
+  c.quadraticCurveTo(w*0.28,-h*0.72,w/2,-h*0.1);
+  c.quadraticCurveTo(w*0.56,h*0.42,w*0.1,h/2);
+  c.quadraticCurveTo(-w*0.34,h*0.66,-w/2,0);
+  c.fill();
+  c.strokeStyle="rgba(120,62,14,.8)"; c.lineWidth=Math.max(1,w*0.045); c.stroke();
+  c.fillStyle="rgba(255,224,160,.85)";
+  var gr2=Math.min(w*0.045,3.4), gn=w>90?34:14;
+  for(var i=0;i<gn;i++){
+    var px=Math.sin(i*12.9898)*w*0.4, py=Math.cos(i*7.233)*h*0.32;
+    ell(c,px,py,gr2,gr2); c.fill();
+  }
+  c.fillStyle="rgba(140,78,20,.55)";
+  for(var j=0;j<gn*0.6;j++) { ell(c,Math.cos(j*9.7)*w*0.38,Math.sin(j*5.3)*h*0.34,gr2*0.9,gr2*0.9); c.fill(); }
+  c.restore();
+}
+function plushBall(c,x,y,r,color){
+  c.fillStyle=shade(color,-0.08);
+  ell(c,x-r*0.62,y-r*0.72,r*0.34,r*0.34); c.fill();
+  ell(c,x+r*0.62,y-r*0.72,r*0.34,r*0.34); c.fill();
+  c.fillStyle=shade(color,0.35);
+  ell(c,x-r*0.62,y-r*0.72,r*0.17,r*0.17); c.fill();
+  ell(c,x+r*0.62,y-r*0.72,r*0.17,r*0.17); c.fill();
+  var gr=c.createRadialGradient(x-r*0.35,y-r*0.4,r*0.2,x,y,r*1.05);
+  gr.addColorStop(0,shade(color,0.4)); gr.addColorStop(1,shade(color,-0.18));
+  c.fillStyle=gr; ell(c,x,y,r,r*0.94); c.fill();
+  c.fillStyle="#2b1a12";
+  ell(c,x-r*0.32,y-r*0.08,r*0.09,r*0.13); c.fill();
+  ell(c,x+r*0.32,y-r*0.08,r*0.09,r*0.13); c.fill();
+  c.fillStyle="rgba(255,255,255,.9)";
+  ell(c,x-r*0.29,y-r*0.13,r*0.03,r*0.045); c.fill();
+  ell(c,x+r*0.35,y-r*0.13,r*0.03,r*0.045); c.fill();
+  c.strokeStyle="#8a5a4a"; c.lineWidth=Math.max(1,r*0.07); c.lineCap="round";
+  c.beginPath(); c.arc(x,y+r*0.16,r*0.26,Math.PI*0.2,Math.PI*0.8); c.stroke();
+  c.fillStyle="rgba(255,140,150,.5)";
+  ell(c,x-r*0.56,y+r*0.24,r*0.18,r*0.11); c.fill();
+  ell(c,x+r*0.56,y+r*0.24,r*0.18,r*0.11); c.fill();
+}
+function teaCup(c,x,yTopBase,hw,hh){
+  /* x 中心, yTopBase = 杯底 y, hw 半寬, hh 高 */
+  var top=yTopBase-hh;
+  c.fillStyle=linGrad(c,x-hw,top,x+hw,yTopBase,[[0,"rgba(255,244,220,.95)"],[1,"rgba(240,220,190,.9)"]]);
+  poly(c,[[x-hw,top],[x+hw,top],[x+hw*0.76,yTopBase],[x-hw*0.76,yTopBase]]); c.fill();
+  c.fillStyle=linGrad(c,x,top+hh*0.22,x,yTopBase,[[0,"#e8b877"],[1,"#c98a45"]]);
+  poly(c,[[x-hw*0.94,top+hh*0.24],[x+hw*0.94,top+hh*0.24],[x+hw*0.76,yTopBase],[x-hw*0.76,yTopBase]]); c.fill();
+  c.fillStyle="#2b1a12";
+  for(var i=0;i<9;i++){
+    ell(c,x-hw*0.55+(i%4)*hw*0.36,yTopBase-hh*0.07-Math.floor(i/4)*hh*0.11,hw*0.14,hw*0.14); c.fill();
+  }
+  c.fillStyle="rgba(255,255,255,.4)";
+  poly(c,[[x-hw*0.72,top+hh*0.06],[x-hw*0.4,top+hh*0.06],[x-hw*0.5,yTopBase-hh*0.05],[x-hw*0.66,yTopBase-hh*0.05]]); c.fill();
+  c.fillStyle="#fff7e8"; ell(c,x,top,hw,hw*0.24); c.fill();
+  c.strokeStyle="rgba(170,130,80,.7)"; c.lineWidth=Math.max(1,hw*0.06);
+  ell(c,x,top,hw,hw*0.24); c.stroke();
+  /* 吸管 */
+  c.save(); c.translate(x+hw*0.34,top); c.rotate(0.32);
+  c.fillStyle="#e04a6b"; rr(c,-hw*0.13,-hh*0.52,hw*0.26,hh*0.56,hw*0.1); c.fill();
+  c.fillStyle="rgba(255,255,255,.75)";
+  for(var j=0;j<3;j++) c.fillRect(-hw*0.13,-hh*(0.44-j*0.15),hw*0.26,hh*0.055);
+  c.restore();
+}
+function shrimpShape(c,x,y,s,dir){
+  c.save(); c.translate(x,y); c.scale(dir,1);
+  c.strokeStyle="#f08a5c"; c.lineCap="round";
+  for(var i=0;i<4;i++){
+    c.lineWidth=s*(0.34-i*0.05);
+    c.beginPath(); c.arc(-s*0.1+i*s*0.34,-Math.sin(i*0.9)*s*0.22,s*0.3,Math.PI*0.9,Math.PI*1.9); c.stroke();
+  }
+  c.strokeStyle="rgba(255,220,190,.9)"; c.lineWidth=s*0.09;
+  c.beginPath(); c.moveTo(s*0.95,-s*0.3); c.quadraticCurveTo(s*1.7,-s*0.85,s*2.1,-s*0.7); c.stroke();
+  c.beginPath(); c.moveTo(s*0.95,-s*0.18); c.quadraticCurveTo(s*1.6,-s*0.4,s*2.05,-s*0.18); c.stroke();
+  c.fillStyle="#7a2d12"; ell(c,s*0.92,-s*0.32,s*0.1,s*0.1); c.fill();
+  c.restore();
+}
+function dieCube(c,x,y,s,v){
+  /* 等角骰子：頂面+正面+側面 */
+  c.fillStyle="#f7f2e4";
+  poly(c,[[x-s,y-s*0.5],[x,y-s],[x+s,y-s*0.5],[x,y]]); c.fill();
+  c.fillStyle="#fffaf0";
+  poly(c,[[x-s,y-s*0.5],[x,y],[x,y+s],[x-s,y+s*0.5]]); c.fill();
+  c.fillStyle="#e3dac6";
+  poly(c,[[x,y],[x+s,y-s*0.5],[x+s,y+s*0.5],[x,y+s]]); c.fill();
+  c.strokeStyle="rgba(150,130,95,.7)"; c.lineWidth=Math.max(0.8,s*0.07);
+  poly(c,[[x-s,y-s*0.5],[x,y-s],[x+s,y-s*0.5],[x+s,y+s*0.5],[x,y+s],[x-s,y+s*0.5]]); c.stroke();
+  c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+s);
+  c.moveTo(x-s,y-s*0.5); c.lineTo(x,y); c.lineTo(x+s,y-s*0.5); c.stroke();
+  var P={1:[[0,0]],2:[[-0.42,-0.42],[0.42,0.42]],3:[[-0.45,-0.45],[0,0],[0.45,0.45]],
+    4:[[-0.45,-0.45],[0.45,-0.45],[-0.45,0.45],[0.45,0.45]],
+    5:[[-0.48,-0.48],[0.48,-0.48],[0,0],[-0.48,0.48],[0.48,0.48]],
+    6:[[-0.48,-0.55],[0.48,-0.55],[-0.48,0],[0.48,0],[-0.48,0.55],[0.48,0.55]]};
+  c.fillStyle=v===1?"#e04a4a":"#2b2b33";
+  /* 正面（左下）點數 */
+  P[v].forEach(function(p){
+    ell(c,x-s*0.5+p[0]*s*0.72,y+s*0.28+p[1]*s*0.72-Math.abs(p[0])*s*0.18,s*0.13,s*0.15); c.fill();
+  });
+  /* 頂面兩點 */
+  c.fillStyle="#2b2b33";
+  ell(c,x-s*0.34,y-s*0.52,s*0.11,s*0.07); c.fill();
+  ell(c,x+s*0.34,y-s*0.52,s*0.11,s*0.07); c.fill();
+}
+function drawGuitar(c,x,y,u,rot){
+  c.save(); c.translate(x,y); c.rotate(rot||-0.5);
+  var gr=c.createRadialGradient(-u*1.2,-u*1.4,u*0.4,0,0,u*4.4);
+  gr.addColorStop(0,"#e0a55c"); gr.addColorStop(0.65,"#b97a35"); gr.addColorStop(1,"#8a5520");
+  c.fillStyle=gr;
+  c.beginPath();
+  c.ellipse(0,u*1.5,u*2.9,u*2.5,0,0,7); c.fill();
+  c.beginPath(); c.ellipse(0,-u*0.9,u*2.15,u*1.95,0,0,7); c.fill();
+  c.strokeStyle="rgba(90,50,16,.85)"; c.lineWidth=u*0.22;
+  c.beginPath(); c.ellipse(0,u*1.5,u*2.9,u*2.5,0,0,7); c.stroke();
+  c.fillStyle="#2b1a0e"; ell(c,0,-u*0.35,u*1.05,u*1.05); c.fill();
+  c.strokeStyle="#f2d492"; c.lineWidth=u*0.16;
+  ell(c,0,-u*0.35,u*1.28,u*1.28); c.stroke();
+  c.fillStyle="#5a3a1e"; rr(c,-u*0.55,-u*7.6,u*1.1,u*5.4,u*0.3); c.fill();
+  c.fillStyle="#3a2412"; rr(c,-u*0.72,-u*8.7,u*1.44,u*1.3,u*0.3); c.fill();
+  c.strokeStyle="rgba(255,240,200,.85)"; c.lineWidth=Math.max(0.7,u*0.09);
+  for(var i=-2;i<=2;i++){
+    c.beginPath(); c.moveTo(i*u*0.22,-u*8.4); c.lineTo(i*u*0.3,u*2.6); c.stroke();
+  }
+  c.fillStyle="#3a2412"; rr(c,-u*1.5,u*2.3,u*3,u*0.55,u*0.2); c.fill();
+  c.restore();
+}
+
+/* ---------- 攤位本體 ---------- */

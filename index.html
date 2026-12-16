@@ -4,32 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="今晚逛夜市：一條台灣夜市街，十個小遊戲攤位加 NPC 老闆對話，玩完蓋章集護照。">
+<meta name="description" content="今晚逛夜市：第一人稱走進台灣夜市街，十個小遊戲攤位加 NPC 老闆對話，玩完蓋章集護照。">
 <link rel="icon" href="data:,">
 <title>今晚逛夜市</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header id="topbar">
-  <div class="title">今晚逛夜市</div>
-  <div class="spacer"></div>
-  <button class="chip" id="muteBtn" aria-label="音效開關">音效：開</button>
-  <button class="chip" id="passportBtn">夜市護照</button>
-</header>
-<div id="missionBar">
-  <span id="missionText">今日任務：玩任意 3 攤蓋特殊章</span>
-  <span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-  <span id="stampCount" style="margin-left:auto;white-space:nowrap;font-weight:700"></span>
+<!-- 入場動畫：穿過夜市牌樓 -->
+<div id="intro" role="button" aria-label="入場動畫，點一下跳過">
+  <canvas id="introCanvas"></canvas>
+  <div id="introSkip">點一下跳過</div>
 </div>
-<div id="streetProgressWrap"><div id="streetProgress"></div></div>
 
-<!-- 主街 -->
-<main id="streetView">
-  <div id="sky"></div>
-  <div id="lanterns"></div>
-  <div id="streetScroll" aria-label="夜市主街，左右滑動逛街"></div>
-  <div id="road"></div>
-  <p id="streetHint">左右滑逛完整條街，點招牌進攤位玩或聊天。<br>每攤玩完一局蓋一個章，集滿護照就是夜市達人。</p>
+<!-- 第一人稱主街 -->
+<main id="streetView" aria-label="夜市主街，上下滑動往前逛">
+  <canvas id="streetCanvas"></canvas>
+  <div id="streetTop">
+    <div class="row">
+      <span class="hudChip" id="posChip">街口</span>
+      <span class="hudChip" id="missionChip"><span id="missionText">任務 0/3</span><span class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></span>
+      <span style="flex:1"></span>
+      <button class="hudChip" id="muteBtn" aria-label="音效開關">音效開</button>
+      <button class="hudChip" id="passportBtn">護照 0/10</button>
+    </div>
+    <div id="streetProgressWrap"><div id="streetProgress"></div></div>
+  </div>
+  <div id="streetHint">上滑往前走，左右兩邊都是攤位</div>
+  <div id="moveBtns">
+    <button id="btnFwd" aria-label="往前走">▲<span class="lbl">前進</span></button>
+    <button id="btnBack" aria-label="往回走">▼<span class="lbl">後退</span></button>
+  </div>
+  <div id="focusCard">
+    <div id="focusMeta"><span id="focusSide"></span><span id="focusPos"></span><span id="focusStamp"></span></div>
+    <div id="focusName"></div>
+    <div id="focusRule"></div>
+    <div id="focusBest"></div>
+    <div id="focusBtns">
+      <button id="enterBtn">進攤位玩</button>
+      <button id="toStartBtn" class="hidden">回街口</button>
+    </div>
+  </div>
 </main>
 
 <!-- 遊戲 -->
@@ -41,7 +55,7 @@
   <p class="ruleLine" id="gameRule"></p>
   <div id="hud"></div>
   <div id="stageWrap">
-    <canvas id="stage" width="420" height="540"></canvas>
+    <canvas id="stage" width="840" height="1080"></canvas>
     <div id="resultCard" class="hidden">
       <div class="stampPop" id="resultStamp">蓋章</div>
       <div id="resultScore"></div>
@@ -97,6 +111,8 @@
 <script src="js/state.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/utils.js"></script>
+<script src="js/props.js"></script>
+<script src="js/intro.js"></script>
 <script src="js/street.js"></script>
 <script src="js/npc.js"></script>
 <script src="js/framework.js"></script>
