@@ -5,23 +5,23 @@ function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
   var d=archZ-cam;
   if(d<-2.2||d>70) return;
   var pr=proj(d,vw,vh), p=pr.p, unit=pr.unit;
-  var w=unit*1.34*p, h=w*0.94, cx=vw/2, gy=pr.gy, top=gy-h;
+  var w=unit*1.04*p*Math.pow(pr.spread,0.7), h=unit*1.02*p, cx=vw/2, gy=pr.gy, top=gy-h;
   c.save(); c.globalAlpha=alpha==null?1:alpha;
   glow(c,GLOW_WARM,cx,top+h*0.3,w*0.62,0.4*light+0.15);
   /* 柱子 */
   [-1,1].forEach(function(s){
     var px=cx+s*w*0.4;
-    c.fillStyle=linGrad(c,px-w*0.045,0,px+w*0.045,0,[[0,"#8e2f22"],[0.5,"#c94a34"],[1,"#7e281c"]]);
-    c.fillRect(px-w*0.042,top+h*0.24,w*0.084,gy-top-h*0.24);
-    c.fillStyle="#5d6675"; c.fillRect(px-w*0.058,gy-h*0.07,w*0.116,h*0.07);
-    c.fillStyle="#f2c14e"; c.fillRect(px-w*0.05,top+h*0.24,w*0.1,h*0.025);
+    c.fillStyle=linGrad(c,px-h*0.045,0,px+h*0.045,0,[[0,"#8e2f22"],[0.5,"#c94a34"],[1,"#7e281c"]]);
+    c.fillRect(px-h*0.042,top+h*0.24,h*0.084,gy-top-h*0.24);
+    c.fillStyle="#5d6675"; c.fillRect(px-h*0.058,gy-h*0.07,h*0.116,h*0.07);
+    c.fillStyle="#f2c14e"; c.fillRect(px-h*0.05,top+h*0.24,h*0.1,h*0.025);
     /* 對聯 */
-    if(w>130){
-      c.fillStyle="#fff3d6"; rr(c,px-w*0.033,top+h*0.44,w*0.066,h*0.36,4); c.fill();
-      c.strokeStyle="#b3541e"; c.lineWidth=1.6; rr(c,px-w*0.033,top+h*0.44,w*0.066,h*0.36,4); c.stroke();
+    if(h>130){
+      c.fillStyle="#fff3d6"; rr(c,px-h*0.033,top+h*0.44,h*0.066,h*0.36,4); c.fill();
+      c.strokeStyle="#b3541e"; c.lineWidth=1.6; rr(c,px-h*0.033,top+h*0.44,h*0.066,h*0.36,4); c.stroke();
       var couplet=s<0?"吃喝玩樂":"夜市人生";
       c.fillStyle="#8e2f22";
-      for(var i=0;i<4;i++) txt(c,couplet[i],px,top+h*(0.495+i*0.088),w*0.042,"#8e2f22","center",900);
+      for(var i=0;i<4;i++) txt(c,couplet[i],px,top+h*(0.495+i*0.088),h*0.042,"#8e2f22","center",900);
     }
   });
   /* 橫樑 + 招牌 */
@@ -39,7 +39,7 @@ function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
   }
   c.fillStyle="#f2c14e";
   ell(c,cx,top+h*0.012,w*0.035,h*0.028); c.fill();
-  var signW=w*0.56, signH=h*0.21, signY=top+h*0.13;
+  var signW=Math.min(w*0.56,h*0.92), signH=h*0.21, signY=top+h*0.13;
   glow(c,GLOW_WARM,cx,signY+signH/2,signW*0.66,0.35+0.6*light);
   c.fillStyle=linGrad(c,cx,signY,cx,signY+signH,[[0,"#fffaf0"],[1,"#f5d9a0"]]);
   rr(c,cx-signW/2,signY,signW,signH,signH*0.18); c.fill();
@@ -54,7 +54,7 @@ function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
     var lit=clamp(light*1.5-j*0.09,0.12,1);
     c.strokeStyle="rgba(16,10,34,.85)"; c.lineWidth=Math.max(1,w*0.004);
     c.beginPath(); c.moveTo(lx,top+h*0.32); c.lineTo(lx,ly-h*0.045); c.stroke();
-    lantern(c,lx,ly,w*0.045,h*0.062,lit,t+j*300);
+    lantern(c,lx,ly,h*0.045,h*0.062,lit,t+j*300);
   }
   c.restore();
 }
@@ -77,13 +77,14 @@ function drawIntroFrame(t){
   if(el<1.75){
     ictx.save();
     ictx.globalAlpha=clamp(el/0.5,0,1)*clamp((1.75-el)/0.45,0,1);
-    txt(ictx,"十攤遊戲 ・ 四位老闆 ・ 一條街",vw/2,vh*0.82,15.5,"#ffe9bd");
+    txt(ictx,"十攤遊戲 ・ 四位老闆 ・ 一條街",vw/2,vh*0.82,
+        Math.max(14,Math.min(24,vw*0.04)),"#ffe9bd");
     ictx.restore();
   }
 }
 function finishIntro(){
   if(!introActive) return;
-  introActive=false; camZ=0; camVel=0; walkTarget=null;
+  introActive=false; camZ=CAM_START; camVel=0; walkTarget=null;
   var intro=$("intro");
   intro.classList.add("fadeOut");
   setTimeout(function(){ intro.classList.add("hidden"); },300);

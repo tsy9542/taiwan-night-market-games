@@ -10,7 +10,7 @@
       offscreen canvas 快取，街道依透視縮放貼上，細節密又不卡。
    4) 分層景深：夜空 → 遠景建築霓虹 → 遠攤（藍灰霧氣）→ 近攤與人群
       → 前景燈串光暈，最後暖色光暈 + vignette 融合。
-   5) Juice：老闆眨眼揮手、蒸氣、水面波光、招牌呼吸、燈泡微閃。
+   5) Juice：老闆輕眨眼、蒸氣、水面波光、招牌呼吸、燈泡微閃（不揮手）。
    6) 解析度：DPR 上限 2.5，sprite 本身高解析，縮放不糊、招牌字銳利。 */
 var PAL={night:"#171238",night2:"#241a52",lamp:"#ffd98a",lantern:"#e4572e",
          wood:"#8a5a33",cream:"#fff3d6",ink:"#3a2418"};
@@ -369,13 +369,28 @@ function resizeStreet(){
 window.addEventListener("resize",function(){ resizeStreet(); drawStreetFrame(performance.now()); });
 window.addEventListener("orientationchange",function(){ setTimeout(resizeStreet,60); });
 
-/* ---------- 透視投影 ---------- */
+/* ---------- 透視投影：寬街 + RWD 水平 FOV ----------
+   焦距拉長（F=9）讓近處攤位不糊臉；攤位往兩側退（內緣 0.27U），
+   路面淨空變寬。unit 決定攤位大小（不隨螢幕拉伸變形），
+   spread 只把左右位置往外展開：螢幕越寬，攤位/燈串/建築越往兩側展開，
+   聚焦攤位外緣落在畫面約 90% 半寬處，手機 spread=1 維持沉浸感。 */
+var FOCUS_D=4.2;                                  /* 聚焦攤位距離 */
 function proj(d,vw,vh){
-  var p=6.5/(Math.max(d,-2.4)+6.5);              /* 透視縮放：近 1 → 遠 0 */
-  var horizon=vh*0.385;
-  return { p:p, horizon:horizon,
-    gy: horizon+(vh*1.005-horizon)*p,             /* 地面 y */
-    unit: Math.min(vw,vh*0.92) };                 /* 街道寬度基準 */
+  var p=9/(Math.max(d,-2.6)+9);                   /* 透視縮放：近 1.4 → 遠 0 */
+  var horizon=vh*0.34;                            /* 視點略高，看得到路面延伸 */
+  var a=vw/Math.max(vh,1);
+  var unit=Math.min(vh*clamp(0.34+0.23*a,0.4,0.8), vw*0.85);
+  var sf=9/(FOCUS_D+9);                           /* 聚焦處縮放 */
+  var spread=clamp((0.9*(vw/2)-0.68*unit*sf)/(0.27*unit*sf),1,3.4);
+  return { p:p, horizon:horizon, spread:spread,
+    gy: horizon+(vh*0.98-horizon)*p,              /* 地面 y */
+    unit: unit };                                 /* 街道寬度基準 */
 }
 
-/* ---------- 人物（老闆：臉、髮型、服裝、姿勢） ---------- */
+/* ---------- Q 版人物（老闆 / NPC 共用同一套比例） ----------
+   2.5 頭身：頭寬 1.9u、頭高 1.76u（寬略大於高）、圓臉肉頰；
+   眼睛落在頭高約 60% 處、單眼寬約頭寬 1/4、虹膜填滿、雙高光同側；
+   鼻子只是一個小點、嘴巴小、圓腮紅、耳朵與眼睛同高；
+   頭髮幾大塊髮束、帽簷在眉毛上方；身體圓潤豆子形、短粗手臂、
+   小圓手放在攤台上或拿著該攤道具——不揮手、手不遮臉。
+   平塗 + 一檔 cel 陰影、均勻深棕描邊。年齡感靠髮型服裝，不靠皺紋。 */

@@ -1,142 +1,435 @@
-/* 今晚逛夜市 — 各攤擺設道具 drawProps 與老闆人物 drawPerson */
+/* 今晚逛夜市 — Q 版人物 drawPerson、手持道具與各攤擺設 drawProps */
 "use strict";
 
-function drawPerson(c,x,y,u,opt){
-  /* x,y = 腰部中心；u = 單位（約頭寬） */
-  var skin=opt.skin||"#f2c49b", shirt=opt.shirt||"#c94f4f", hair=opt.hair||"#2b2118";
-  /* 手臂（先描邊再上色，統一暖棕 outline） */
+function drawHeldProp(c,prop,hx,hy,u,sd){
+  /* 手上小道具（hx,hy=手心，sd=朝向 ±1） */
   c.lineCap="round";
-  c.strokeStyle="rgba(58,36,24,.55)"; c.lineWidth=u*0.46;
-  c.beginPath(); c.moveTo(x-u*0.95,y-u*1.55);
-  c.quadraticCurveTo(x-u*1.45,y-u*0.7,x-u*1.15,y+u*0.15); c.stroke();
-  c.beginPath(); c.moveTo(x+u*0.95,y-u*1.55);
-  c.quadraticCurveTo(x+u*1.5,y-u*0.75,x+(opt.armX==null?u*1.2:opt.armX),y+(opt.armY==null?u*0.1:opt.armY)); c.stroke();
-  c.strokeStyle=shade(shirt,-0.18);
-  c.lineWidth=u*0.34;
-  c.beginPath(); c.moveTo(x-u*0.95,y-u*1.55);
-  c.quadraticCurveTo(x-u*1.45,y-u*0.7,x-u*1.15,y+u*0.15); c.stroke();
-  c.beginPath(); c.moveTo(x+u*0.95,y-u*1.55);
-  c.quadraticCurveTo(x+u*1.5,y-u*0.75,x+(opt.armX==null?u*1.2:opt.armX),y+(opt.armY==null?u*0.1:opt.armY)); c.stroke();
-  c.fillStyle=skin;
-  ell(c,x-u*1.15,y+u*0.2,u*0.2,u*0.22); c.fill();
-  ell(c,x+(opt.armX==null?u*1.2:opt.armX),y+(opt.armY==null?u*0.1:opt.armY)+u*0.05,u*0.2,u*0.22); c.fill();
-  /* 軀幹 */
-  c.fillStyle=linGrad(c,x-u,y-u*1.9,x+u,y+u*0.6,[[0,shade(shirt,0.22)],[0.55,shirt],[1,shade(shirt,-0.3)]]);
-  poly(c,[[x-u*0.92,y-u*1.78],[x+u*0.92,y-u*1.78],[x+u*1.08,y+u*0.65],[x-u*1.08,y+u*0.65]]); c.fill();
-  ink(c,Math.max(1,u*0.07),0.5);
-  poly(c,[[x-u*0.92,y-u*1.78],[x+u*0.92,y-u*1.78],[x+u*1.08,y+u*0.65],[x-u*1.08,y+u*0.65]]); c.stroke();
-  /* cel shading 陰影面 + 領口 */
-  c.fillStyle="rgba(40,16,30,.2)";
-  poly(c,[[x+u*0.42,y-u*1.78],[x+u*0.92,y-u*1.78],[x+u*1.08,y+u*0.65],[x+u*0.58,y+u*0.65]]); c.fill();
-  c.strokeStyle="rgba(255,243,214,.85)"; c.lineWidth=Math.max(1,u*0.09);
-  c.beginPath(); c.moveTo(x-u*0.34,y-u*1.78); c.lineTo(x,y-u*1.42); c.lineTo(x+u*0.34,y-u*1.78); c.stroke();
-  if(opt.necklace){
-    c.strokeStyle="#ffd166"; c.lineWidth=Math.max(1.2,u*0.09);
-    c.beginPath(); c.arc(x,y-u*1.86,u*0.44,Math.PI*0.15,Math.PI*0.85); c.stroke();
-    c.fillStyle="#ff9ecb"; ell(c,x,y-u*1.36,u*0.14,u*0.18); c.fill();
-    ink(c,Math.max(0.8,u*0.05),0.4); ell(c,x,y-u*1.36,u*0.14,u*0.18); c.stroke();
+  if(prop==="tongs"){                       /* 夾子夾雞排 */
+    c.strokeStyle="#9aa3b2"; c.lineWidth=u*0.09;
+    c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+sd*u*0.58,hy-u*0.52); c.stroke();
+    c.beginPath(); c.moveTo(hx+sd*u*0.05,hy+u*0.1); c.lineTo(hx+sd*u*0.66,hy-u*0.4); c.stroke();
+    c.fillStyle="#e8a13c"; ell(c,hx+sd*u*0.66,hy-u*0.52,u*0.3,u*0.22); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45); ell(c,hx+sd*u*0.66,hy-u*0.52,u*0.3,u*0.22); c.stroke();
+    c.fillStyle="rgba(160,90,30,.8)";
+    ell(c,hx+sd*u*0.58,hy-u*0.56,u*0.05,u*0.04); c.fill();
+    ell(c,hx+sd*u*0.74,hy-u*0.46,u*0.05,u*0.04); c.fill();
+  }else if(prop==="net"){                   /* 撈網 */
+    c.strokeStyle="#b3541e"; c.lineWidth=u*0.09;
+    c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+sd*u*0.42,hy-u*0.5); c.stroke();
+    c.strokeStyle="#e04a4a"; c.lineWidth=u*0.1;
+    ell(c,hx+sd*u*0.62,hy-u*0.72,u*0.32,u*0.32); c.stroke();
+    c.strokeStyle="rgba(255,243,214,.75)"; c.lineWidth=Math.max(1,u*0.045);
+    c.beginPath(); c.moveTo(hx+sd*u*0.34,hy-u*0.86); c.lineTo(hx+sd*u*0.9,hy-u*0.58); c.stroke();
+    c.beginPath(); c.moveTo(hx+sd*u*0.9,hy-u*0.86); c.lineTo(hx+sd*u*0.34,hy-u*0.58); c.stroke();
+  }else if(prop==="dart"){                  /* 飛鏢 */
+    c.strokeStyle="#5d6675"; c.lineWidth=u*0.08;
+    c.beginPath(); c.moveTo(hx-sd*u*0.1,hy+u*0.12); c.lineTo(hx+sd*u*0.52,hy-u*0.42); c.stroke();
+    c.fillStyle="#e04a4a";
+    poly(c,[[hx-sd*u*0.1,hy+u*0.12],[hx-sd*u*0.34,hy-u*0.08],[hx-sd*u*0.02,hy-u*0.14]]); c.fill();
+    poly(c,[[hx-sd*u*0.1,hy+u*0.12],[hx+sd*u*0.14,hy+u*0.3],[hx+sd*u*0.12,hy-u*0.02]]); c.fill();
+    c.fillStyle="#ffd166"; ell(c,hx+sd*u*0.52,hy-u*0.42,u*0.07,u*0.07); c.fill();
+  }else if(prop==="ring"){                  /* 套圈圈 */
+    c.strokeStyle="#e04a4a"; c.lineWidth=u*0.13;
+    ell(c,hx+sd*u*0.3,hy-u*0.34,u*0.34,u*0.34); c.stroke();
+    c.strokeStyle="#fff3d6";
+    c.beginPath(); c.ellipse(hx+sd*u*0.3,hy-u*0.34,u*0.34,u*0.34,0,Math.PI*1.1,Math.PI*1.55); c.stroke();
+  }else if(prop==="cup"){                   /* 珍珠奶茶 */
+    c.fillStyle="rgba(245,220,180,.95)";
+    poly(c,[[hx+sd*u*0.02,hy-u*0.52],[hx+sd*u*0.52,hy-u*0.52],[hx+sd*u*0.45,hy+u*0.22],[hx+sd*u*0.09,hy+u*0.22]]); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45);
+    poly(c,[[hx+sd*u*0.02,hy-u*0.52],[hx+sd*u*0.52,hy-u*0.52],[hx+sd*u*0.45,hy+u*0.22],[hx+sd*u*0.09,hy+u*0.22]]); c.stroke();
+    c.fillStyle="#3a2418";
+    [[0.16,0.12],[0.3,0.15],[0.24,0.02]].forEach(function(q){
+      ell(c,hx+sd*u*q[0],hy+u*q[1],u*0.07,u*0.07); c.fill(); });
+    c.strokeStyle="#e04a7c"; c.lineWidth=u*0.1;
+    c.beginPath(); c.moveTo(hx+sd*u*0.3,hy-u*0.5); c.lineTo(hx+sd*u*0.44,hy-u*0.92); c.stroke();
+  }else if(prop==="rod"){                   /* 釣竿（往外斜上，不遮臉） */
+    var tx=hx+sd*u*1.2, ty=hy-u*1.75;
+    c.strokeStyle="#8a5a33"; c.lineWidth=u*0.07;
+    c.beginPath(); c.moveTo(hx-sd*u*0.12,hy+u*0.14); c.lineTo(tx,ty); c.stroke();
+    c.strokeStyle="rgba(255,243,214,.8)"; c.lineWidth=Math.max(1,u*0.03);
+    c.beginPath(); c.moveTo(tx,ty); c.lineTo(tx,hy-u*0.55); c.stroke();
+    c.strokeStyle="#ff9d7a"; c.lineWidth=u*0.09;
+    c.beginPath(); c.arc(tx,hy-u*0.42,u*0.16,Math.PI*0.9,Math.PI*1.9); c.stroke();
+  }else if(prop==="joystick"){              /* 夾娃娃搖桿 */
+    c.fillStyle="#31456b"; rr(c,hx-u*0.3,hy+u*0.02,u*0.72,u*0.3,u*0.1); c.fill();
+    ink(c,Math.max(1,u*0.05),0.5); rr(c,hx-u*0.3,hy+u*0.02,u*0.72,u*0.3,u*0.1); c.stroke();
+    c.strokeStyle="#9aa3b2"; c.lineWidth=u*0.09;
+    c.beginPath(); c.moveTo(hx+sd*u*0.06,hy+u*0.04); c.lineTo(hx+sd*u*0.16,hy-u*0.42); c.stroke();
+    c.fillStyle="#e04a4a"; ell(c,hx+sd*u*0.18,hy-u*0.5,u*0.16,u*0.16); c.fill();
+    c.fillStyle="rgba(255,255,255,.85)"; ell(c,hx+sd*u*0.12,hy-u*0.57,u*0.05,u*0.05); c.fill();
+  }else if(prop==="marble"){                /* 彈珠 */
+    celBall(c,hx+sd*u*0.16,hy-u*0.16,u*0.2,"#4dd8ff");
+  }else if(prop==="spatula"){               /* 鍋鏟 */
+    c.strokeStyle="#8a5a33"; c.lineWidth=u*0.1;
+    c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+sd*u*0.4,hy-u*0.44); c.stroke();
+    c.save(); c.translate(hx+sd*u*0.56,hy-u*0.62); c.rotate(sd*0.7);
+    c.fillStyle="#c3cad4"; rr(c,-u*0.2,-u*0.26,u*0.4,u*0.52,u*0.1); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45); rr(c,-u*0.2,-u*0.26,u*0.4,u*0.52,u*0.1); c.stroke();
+    c.restore();
+  }else if(prop==="bowl"){                  /* 十八仔碗公 + 骰子 */
+    c.fillStyle="#fff7e8";
+    c.beginPath(); c.ellipse(hx+sd*u*0.2,hy-u*0.12,u*0.42,u*0.3,0,0,Math.PI); c.fill();
+    ink(c,Math.max(1,u*0.05),0.5);
+    c.beginPath(); c.ellipse(hx+sd*u*0.2,hy-u*0.12,u*0.42,u*0.3,0,0,Math.PI); c.stroke();
+    c.fillStyle="#e04a4a"; c.fillRect(hx+sd*u*0.2-u*0.42,hy-u*0.18,u*0.84,u*0.08);
+    c.fillStyle="#fffdf6"; rr(c,hx+sd*u*0.04,hy-u*0.52,u*0.32,u*0.32,u*0.07); c.fill();
+    ink(c,Math.max(1,u*0.05),0.5); rr(c,hx+sd*u*0.04,hy-u*0.52,u*0.32,u*0.32,u*0.07); c.stroke();
+    c.fillStyle="#e04a4a"; ell(c,hx+sd*u*0.2,hy-u*0.36,u*0.07,u*0.07); c.fill();
+  }else if(prop==="chopsticks"){            /* 長筷夾臭豆腐 */
+    c.strokeStyle="#8a5a33"; c.lineWidth=u*0.07;
+    c.beginPath(); c.moveTo(hx,hy); c.lineTo(hx+sd*u*0.56,hy-u*0.46); c.stroke();
+    c.beginPath(); c.moveTo(hx+sd*u*0.06,hy+u*0.12); c.lineTo(hx+sd*u*0.62,hy-u*0.34); c.stroke();
+    c.fillStyle="#d9a441"; rr(c,hx+sd*u*0.5,hy-u*0.66,u*0.34,u*0.3,u*0.06); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45); rr(c,hx+sd*u*0.5,hy-u*0.66,u*0.34,u*0.3,u*0.06); c.stroke();
+  }else if(prop==="fortune"){               /* 籤筒 */
+    c.save(); c.translate(hx+sd*u*0.2,hy-u*0.18); c.rotate(sd*0.16);
+    c.strokeStyle="#c94a34"; c.lineWidth=u*0.07; c.lineCap="round";
+    [-0.14,-0.05,0.05,0.14].forEach(function(q,i){
+      c.beginPath(); c.moveTo(u*q,-u*0.3); c.lineTo(u*q*1.5,-u*(0.78+(i%2)*0.14)); c.stroke(); });
+    c.fillStyle=linGrad(c,-u*0.26,0,u*0.26,0,[[0,"#c98a4a"],[0.5,"#a86f36"],[1,"#7e5226"]]);
+    rr(c,-u*0.26,-u*0.34,u*0.52,u*0.68,u*0.09); c.fill();
+    ink(c,Math.max(1,u*0.05),0.5); rr(c,-u*0.26,-u*0.34,u*0.52,u*0.68,u*0.09); c.stroke();
+    txt(c,"籤",0,u*0.02,u*0.34,"#fff3d6","center",900);
+    c.restore();
+  }else if(prop==="shaker"){                /* 雪克杯 */
+    c.fillStyle=linGrad(c,hx,hy-u*0.6,hx+sd*u*0.5,hy+u*0.2,[[0,"#e6ecf3"],[0.55,"#9aa3b2"],[1,"#5d6675"]]);
+    poly(c,[[hx+sd*u*0.06,hy-u*0.34],[hx+sd*u*0.48,hy-u*0.34],[hx+sd*u*0.42,hy+u*0.24],[hx+sd*u*0.12,hy+u*0.24]]); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45);
+    poly(c,[[hx+sd*u*0.06,hy-u*0.34],[hx+sd*u*0.48,hy-u*0.34],[hx+sd*u*0.42,hy+u*0.24],[hx+sd*u*0.12,hy+u*0.24]]); c.stroke();
+    c.fillStyle="#39404d"; rr(c,hx+sd*u*0.13,hy-u*0.58,u*0.28,u*0.26,u*0.07); c.fill();
   }
+}
+function drawPerson(c,x,y,u,opt){
+  /* x,y = 腰部中心；u = 單位（頭寬約 1.9u） */
+  var skin=opt.skin||"#f6c79b", shirt=opt.shirt||"#c94f4f", hair=opt.hair||"#2b2118";
+  var iris=opt.eyes||"#5a3a22", ow=Math.max(1.2,u*0.055);
+  var hy=y-u*2.55, ey=hy+u*0.18;               /* 頭心 / 眼睛（頭高 60% 處） */
+  c.lineCap="round"; c.lineJoin="round";
+  function outline(){ ink(c,ow,0.5); c.stroke(); }
+  /* 長髮後層 */
+  if(opt.hairStyle==="long"){
+    c.fillStyle=hair;
+    c.beginPath();
+    c.moveTo(x-u*1.08,y-u*0.7);
+    c.quadraticCurveTo(x-u*1.18,hy-u*0.4,x-u*0.6,hy-u*0.95);
+    c.quadraticCurveTo(x,hy-u*1.18,x+u*0.6,hy-u*0.95);
+    c.quadraticCurveTo(x+u*1.18,hy-u*0.4,x+u*1.08,y-u*0.7);
+    c.quadraticCurveTo(x+u*0.7,y-u*0.95,x+u*0.55,y-u*0.72);
+    c.lineTo(x-u*0.55,y-u*0.72);
+    c.quadraticCurveTo(x-u*0.7,y-u*0.95,x-u*1.08,y-u*0.7);
+    c.fill(); outline();
+  }
+  /* 短粗手臂（袖管）+ 袖口：雙手垂放攤台高度，不抬手 */
+  [-1,1].forEach(function(sd){
+    c.strokeStyle="rgba(58,36,24,.5)"; c.lineWidth=u*0.47;
+    c.beginPath(); c.moveTo(x+sd*u*0.8,y-u*1.52);
+    c.quadraticCurveTo(x+sd*u*1.1,y-u*1.24,x+sd*u*0.8,y-u*1.0); c.stroke();
+    c.strokeStyle=shade(shirt,-0.1); c.lineWidth=u*0.36;
+    c.beginPath(); c.moveTo(x+sd*u*0.8,y-u*1.52);
+    c.quadraticCurveTo(x+sd*u*1.1,y-u*1.24,x+sd*u*0.8,y-u*1.0); c.stroke();
+    c.fillStyle=shade(shirt,0.38);
+    ell(c,x+sd*u*0.8,y-u*1.04,u*0.21,u*0.2); c.fill(); outline();
+  });
+  /* 豆子形軀幹（平塗 + 一檔陰影） */
+  function torsoPath(){
+    c.beginPath();
+    c.moveTo(x-u*0.92,y-u*1.5);
+    c.quadraticCurveTo(x-u*0.94,y-u*1.9,x-u*0.42,y-u*1.92);
+    c.lineTo(x+u*0.42,y-u*1.92);
+    c.quadraticCurveTo(x+u*0.94,y-u*1.9,x+u*0.92,y-u*1.5);
+    c.quadraticCurveTo(x+u*1.14,y-u*0.4,x+u*1.08,y+u*0.58);
+    c.quadraticCurveTo(x,y+u*0.84,x-u*1.08,y+u*0.58);
+    c.quadraticCurveTo(x-u*1.14,y-u*0.4,x-u*0.92,y-u*1.5);
+    c.closePath();
+  }
+  c.fillStyle=shirt; torsoPath(); c.fill();
+  c.save(); torsoPath(); c.clip();
+  c.fillStyle="rgba(40,16,30,.17)"; c.fillRect(x+u*0.48,y-u*2,u*0.75,u*3);
+  c.fillStyle="rgba(255,243,214,.16)"; c.fillRect(x-u*1.14,y-u*2,u*0.34,u*3);
+  c.restore(); torsoPath(); outline();
+  /* 圓領 */
+  c.strokeStyle="rgba(255,243,214,.9)"; c.lineWidth=Math.max(1.2,u*0.09);
+  c.beginPath(); c.arc(x,y-u*1.98,u*0.34,Math.PI*0.18,Math.PI*0.82); c.stroke();
   if(opt.apron){
-    c.fillStyle=linGrad(c,x,y-u*1.5,x,y+u*0.65,[[0,"#fff6e2"],[1,"#e3d3ae"]]);
-    poly(c,[[x-u*0.55,y-u*1.55],[x+u*0.55,y-u*1.55],[x+u*0.72,y+u*0.65],[x-u*0.72,y+u*0.65]]); c.fill();
-    c.strokeStyle="rgba(150,120,70,.55)"; c.lineWidth=Math.max(1,u*0.05);
-    c.strokeRect(x-u*0.3,y-u*0.15,u*0.6,u*0.5);
-    c.beginPath(); c.moveTo(x-u*0.55,y-u*1.55); c.lineTo(x-u*0.2,y-u*1.95);
-    c.moveTo(x+u*0.55,y-u*1.55); c.lineTo(x+u*0.2,y-u*1.95); c.stroke();
+    c.fillStyle="#fff6e2";
+    c.beginPath();
+    c.moveTo(x-u*0.56,y-u*1.52); c.lineTo(x+u*0.56,y-u*1.52);
+    c.quadraticCurveTo(x+u*0.8,y-u*0.4,x+u*0.76,y+u*0.6);
+    c.quadraticCurveTo(x,y+u*0.78,x-u*0.76,y+u*0.6);
+    c.quadraticCurveTo(x-u*0.8,y-u*0.4,x-u*0.56,y-u*1.52);
+    c.closePath(); c.fill();
+    c.save(); c.clip();
+    c.fillStyle="rgba(170,130,80,.2)"; c.fillRect(x+u*0.34,y-u*1.6,u*0.5,u*2.4);
+    c.restore();
+    c.beginPath();
+    c.moveTo(x-u*0.56,y-u*1.52); c.lineTo(x+u*0.56,y-u*1.52);
+    c.quadraticCurveTo(x+u*0.8,y-u*0.4,x+u*0.76,y+u*0.6);
+    c.quadraticCurveTo(x,y+u*0.78,x-u*0.76,y+u*0.6);
+    c.quadraticCurveTo(x-u*0.8,y-u*0.4,x-u*0.56,y-u*1.52);
+    c.closePath(); outline();
+    c.strokeStyle="rgba(150,120,70,.6)"; c.lineWidth=Math.max(1,u*0.05);
+    rr(c,x-u*0.3,y-u*0.28,u*0.6,u*0.52,u*0.1); c.stroke();
+    c.beginPath(); c.moveTo(x-u*0.56,y-u*1.52); c.lineTo(x-u*0.24,y-u*1.92);
+    c.moveTo(x+u*0.56,y-u*1.52); c.lineTo(x+u*0.24,y-u*1.92); c.stroke();
   }
-  /* 脖子與頭 */
-  c.fillStyle=shade(skin,-0.12); c.fillRect(x-u*0.24,y-u*2.15,u*0.48,u*0.5);
-  var hy=y-u*2.75;
-  c.fillStyle=skin; ell(c,x-u*0.78,hy+u*0.08,u*0.17,u*0.24); c.fill();
-  ell(c,x+u*0.78,hy+u*0.08,u*0.17,u*0.24); c.fill();
-  var fg=c.createRadialGradient(x-u*0.3,hy-u*0.35,u*0.2,x,hy,u*1.05);
-  fg.addColorStop(0,shade(skin,0.25)); fg.addColorStop(1,shade(skin,-0.14));
-  c.fillStyle=fg; ell(c,x,hy,u*0.78,u*0.92); c.fill();
-  ink(c,Math.max(1,u*0.06),0.45); ell(c,x,hy,u*0.78,u*0.92); c.stroke();
-  /* 臉部 cel 陰影（光從左上吊燈來） */
-  c.save(); ell(c,x,hy,u*0.78,u*0.92); c.clip();
-  c.fillStyle="rgba(170,95,55,.18)"; c.fillRect(x+u*0.3,hy-u,u*0.55,u*2);
-  c.fillStyle="rgba(255,240,210,.35)"; ell(c,x-u*0.34,hy-u*0.4,u*0.3,u*0.42); c.fill();
+  if(opt.necklace){
+    c.strokeStyle="#ffd166"; c.lineWidth=Math.max(1.4,u*0.09);
+    c.beginPath(); c.arc(x,y-u*1.94,u*0.46,Math.PI*0.16,Math.PI*0.84); c.stroke();
+    c.fillStyle=opt.pendant||"#ff9ecb"; ell(c,x,y-u*1.42,u*0.15,u*0.19); c.fill();
+    ink(c,Math.max(1,u*0.05),0.45); ell(c,x,y-u*1.42,u*0.15,u*0.19); c.stroke();
+  }
+  if(opt.headphones){                        /* 耳機掛脖 */
+    c.strokeStyle="#2b2f3a"; c.lineWidth=u*0.13;
+    c.beginPath(); c.arc(x,y-u*1.9,u*0.52,Math.PI*0.12,Math.PI*0.88); c.stroke();
+    [-1,1].forEach(function(sd){
+      c.fillStyle="#39404d"; ell(c,x+sd*u*0.52,y-u*1.32,u*0.17,u*0.23); c.fill(); outline();
+      c.fillStyle="#e4572e"; ell(c,x+sd*u*0.52,y-u*1.32,u*0.08,u*0.12); c.fill();
+    });
+  }
+  /* 脖子 + 耳朵（與眼睛同高） */
+  c.fillStyle=shade(skin,-0.1); c.fillRect(x-u*0.22,y-u*2.02,u*0.44,u*0.34);
+  [-1,1].forEach(function(sd){
+    c.fillStyle=skin; ell(c,x+sd*u*0.94,ey+u*0.03,u*0.17,u*0.2); c.fill(); outline();
+    c.fillStyle="rgba(255,150,140,.5)"; ell(c,x+sd*u*0.95,ey+u*0.05,u*0.08,u*0.11); c.fill();
+  });
+  /* 圓臉（平塗 + 一檔頰側陰影，不用寫實漸層） */
+  c.fillStyle=skin; ell(c,x,hy,u*0.95,u*0.88); c.fill();
+  c.save(); ell(c,x,hy,u*0.95,u*0.88); c.clip();
+  c.fillStyle="rgba(190,110,60,.13)"; ell(c,x+u*0.78,hy+u*0.3,u*0.42,u*0.72); c.fill();
   c.restore();
-  /* 髮型 */
-  c.fillStyle=hair;
-  if(opt.hairStyle==="bun"){
-    ell(c,x,hy-u*1.02,u*0.34,u*0.3); c.fill();
-    c.beginPath(); c.ellipse(x,hy-u*0.34,u*0.8,u*0.62,0,Math.PI*1.02,Math.PI*1.98); c.fill();
-  }else if(opt.hairStyle==="long"){
-    poly(c,[[x-u*0.85,hy+u*1.15],[x-u*0.88,hy-u*0.55],[x,hy-u*1.05],[x+u*0.88,hy-u*0.55],[x+u*0.85,hy+u*1.15],[x+u*0.6,hy+u*0.4],[x-u*0.6,hy+u*0.4]]);
-    c.save(); c.globalCompositeOperation="destination-over"; c.restore(); c.fill();
-    c.beginPath(); c.ellipse(x,hy-u*0.4,u*0.8,u*0.6,0,Math.PI*1.05,Math.PI*1.95); c.fill();
-    c.fillStyle=fg; ell(c,x,hy+u*0.12,u*0.66,u*0.78); c.fill();
-  }else if(opt.hairStyle==="cap"){
-    c.beginPath(); c.ellipse(x,hy-u*0.42,u*0.82,u*0.58,0,Math.PI,0); c.fill();
-    c.fillStyle=shade(opt.capColor||"#2e5a7a",-0.1);
-    ell(c,x,hy-u*0.42,u*0.98,u*0.2); c.fill();
-    c.fillStyle="#fff3d6"; txt(c,opt.capChar||"",x,hy-u*0.72,u*0.42,"#fff3d6");
-  }else{ /* short */
-    c.beginPath(); c.ellipse(x,hy-u*0.36,u*0.8,u*0.64,0,Math.PI*1.03,Math.PI*1.97); c.fill();
-    ell(c,x-u*0.55,hy-u*0.62,u*0.3,u*0.26); c.fill();
+  ell(c,x,hy,u*0.95,u*0.88); outline();
+  /* ---------- 髮型 / 帽子（大塊髮束，帽簷在眉毛上方） ---------- */
+  function fringeCap(edgeY,scallop){
+    c.fillStyle=hair;
+    c.beginPath();
+    c.moveTo(x-u*0.98,hy+u*0.1);
+    c.quadraticCurveTo(x-u*1.02,hy-u*0.72,x-u*0.55,hy-u*0.94);
+    c.quadraticCurveTo(x,hy-u*1.1,x+u*0.55,hy-u*0.94);
+    c.quadraticCurveTo(x+u*1.02,hy-u*0.72,x+u*0.98,hy+u*0.1);
+    if(scallop){
+      c.quadraticCurveTo(x+u*0.74,hy+edgeY-u*0.3,x+u*0.5,hy+edgeY-u*0.24);
+      c.quadraticCurveTo(x+u*0.32,hy+edgeY-u*0.5,x+u*0.13,hy+edgeY-u*0.28);
+      c.quadraticCurveTo(x-u*0.04,hy+edgeY-u*0.54,x-u*0.24,hy+edgeY-u*0.3);
+      c.quadraticCurveTo(x-u*0.46,hy+edgeY-u*0.54,x-u*0.63,hy+edgeY-u*0.26);
+      c.quadraticCurveTo(x-u*0.84,hy+edgeY-u*0.36,x-u*0.98,hy+u*0.1);
+    }else{
+      c.quadraticCurveTo(x+u*0.55,hy+edgeY-u*0.16,x,hy+edgeY);
+      c.quadraticCurveTo(x-u*0.55,hy+edgeY-u*0.16,x-u*0.98,hy+u*0.1);
+    }
+    c.closePath(); c.fill(); outline();
+    /* 一檔髮光 */
+    c.strokeStyle="rgba(255,240,215,.28)"; c.lineWidth=u*0.15;
+    c.beginPath(); c.ellipse(x,hy-u*0.08,u*0.7,u*0.6,0,Math.PI*1.18,Math.PI*1.58); c.stroke();
   }
-  /* 五官 */
-  var ey=hy+u*0.02;
-  if(opt.blink){
-    c.strokeStyle="#2b1c12"; c.lineWidth=Math.max(1.4,u*0.08); c.lineCap="round";
-    c.beginPath(); c.arc(x-u*0.3,ey-u*0.06,u*0.13,Math.PI*0.15,Math.PI*0.85); c.stroke();
-    c.beginPath(); c.arc(x+u*0.3,ey-u*0.06,u*0.13,Math.PI*0.15,Math.PI*0.85); c.stroke();
+  function sideLocks(ry){
+    c.fillStyle=hair;
+    [-1,1].forEach(function(sd){
+      ell(c,x+sd*u*0.9,hy+u*0.08,u*0.17,u*(ry||0.34)); c.fill(); outline();
+    });
+  }
+  var hs=opt.hairStyle||"short";
+  if(hs==="bun"){
+    c.fillStyle=hair; ell(c,x,hy-u*1.04,u*0.36,u*0.33); c.fill(); outline();
+    c.strokeStyle="rgba(255,240,215,.3)"; c.lineWidth=u*0.11;
+    c.beginPath(); c.ellipse(x,hy-u*1.04,u*0.24,u*0.21,0,Math.PI*1.15,Math.PI*1.6); c.stroke();
+    fringeCap(-u*0.34,false); sideLocks(0.3);
+    c.fillStyle=opt.tie||"#e4572e"; ell(c,x,hy-u*0.76,u*0.17,u*0.11); c.fill(); outline();
+    if(opt.bow){
+      c.fillStyle=opt.bow;
+      poly(c,[[x+u*0.3,hy-u*0.82],[x+u*0.66,hy-u*1.04],[x+u*0.68,hy-u*0.6]]); c.fill(); outline();
+      poly(c,[[x+u*0.3,hy-u*0.82],[x+u*0.02,hy-u*1.08],[x-u*0.04,hy-u*0.62]]); c.fill(); outline();
+      ell(c,x+u*0.3,hy-u*0.82,u*0.12,u*0.12); c.fill(); outline();
+    }
+    if(opt.hairpin){
+      c.strokeStyle="#ffd166"; c.lineWidth=u*0.07;
+      c.beginPath(); c.moveTo(x+u*0.08,hy-u*1.12); c.lineTo(x+u*0.72,hy-u*0.88); c.stroke();
+      c.fillStyle="#ff9ecb"; ell(c,x+u*0.76,hy-u*0.86,u*0.11,u*0.14); c.fill(); outline();
+    }
+  }else if(hs==="pony"){
+    c.save(); c.translate(x+u*1.0,hy-u*0.5); c.rotate(-0.32);
+    c.fillStyle=hair; ell(c,0,u*0.34,u*0.27,u*0.56); c.fill(); outline();
+    c.strokeStyle="rgba(255,240,215,.28)"; c.lineWidth=u*0.1;
+    c.beginPath(); c.ellipse(0,u*0.3,u*0.16,u*0.4,0,Math.PI*1.1,Math.PI*1.55); c.stroke();
+    c.restore();
+    fringeCap(-u*0.1,true); sideLocks(0.3);
+    c.fillStyle=opt.tie||"#8e5bb5"; ell(c,x+u*0.92,hy-u*0.66,u*0.15,u*0.15); c.fill(); outline();
+  }else if(hs==="long"){
+    fringeCap(-u*0.14,true);
+    c.fillStyle=hair;
+    [-1,1].forEach(function(sd){
+      ell(c,x+sd*u*0.88,hy+u*0.42,u*0.2,u*0.64); c.fill(); outline();
+    });
+  }else if(hs==="messy"){
+    fringeCap(-u*0.06,true); sideLocks(0.3);
+    c.fillStyle=hair;
+    [[-0.5,-0.92,-0.78,-1.3,-0.18,-1.02],[0.02,-1.04,0.1,-1.42,0.42,-1.06],[0.55,-0.94,0.86,-1.24,0.8,-0.8]]
+    .forEach(function(q){
+      poly(c,[[x+u*q[0],hy+u*q[1]],[x+u*q[2],hy+u*q[3]],[x+u*q[4],hy+u*q[5]]]); c.fill(); outline();
+    });
+  }else if(hs==="cap"||hs==="capBack"){
+    sideLocks(0.26);
+    var capC=opt.capColor||"#2e5a7a";
+    if(hs==="capBack"){                      /* 反戴：帽簷在後側 */
+      c.save(); c.translate(x+u*0.86,hy-u*0.6); c.rotate(0.3);
+      c.fillStyle=shade(capC,-0.18); ell(c,0,0,u*0.52,u*0.16); c.fill(); outline();
+      c.restore();
+    }
+    c.fillStyle=capC;
+    c.beginPath(); c.ellipse(x,hy-u*0.56,u*0.99,u*0.62,0,Math.PI,0); c.closePath(); c.fill(); outline();
+    c.strokeStyle="rgba(255,243,214,.35)"; c.lineWidth=Math.max(1,u*0.045);
+    [-0.45,0,0.45].forEach(function(q){
+      c.beginPath(); c.moveTo(x+u*q,hy-u*1.12);
+      c.quadraticCurveTo(x+u*q*1.7,hy-u*0.9,x+u*q*1.95,hy-u*0.58); c.stroke();
+    });
+    c.fillStyle=shade(capC,-0.25); ell(c,x,hy-u*1.17,u*0.11,u*0.08); c.fill();
+    if(hs==="cap"){
+      c.fillStyle=shade(capC,-0.16); ell(c,x,hy-u*0.56,u*1.1,u*0.2); c.fill(); outline();
+      if(opt.capChar) txt(c,opt.capChar,x,hy-u*0.88,u*0.44,"#fff3d6","center",900);
+    }else{
+      c.strokeStyle=shade(capC,-0.3); c.lineWidth=u*0.14;
+      c.beginPath(); c.ellipse(x,hy-u*0.5,u*0.94,u*0.56,0,Math.PI*1.06,Math.PI*1.94); c.stroke();
+    }
+  }else if(hs==="bandana"){
+    sideLocks(0.26);
+    var bc=opt.capColor||"#8e2f22";
+    c.fillStyle=bc;
+    c.beginPath(); c.ellipse(x,hy-u*0.5,u*0.99,u*0.68,0,Math.PI,0); c.closePath(); c.fill(); outline();
+    c.fillStyle="rgba(255,243,214,.55)";
+    [[-0.55,-0.85],[-0.15,-1.02],[0.3,-0.9],[0.62,-0.72],[-0.35,-0.66],[0.08,-0.72]].forEach(function(q){
+      ell(c,x+u*q[0],hy+u*q[1],u*0.06,u*0.06); c.fill(); });
+    c.strokeStyle=shade(bc,-0.28); c.lineWidth=u*0.16;
+    c.beginPath(); c.ellipse(x,hy-u*0.44,u*0.95,u*0.6,0,Math.PI*1.04,Math.PI*1.96); c.stroke();
+    c.fillStyle=bc; ell(c,x+u*0.94,hy-u*0.62,u*0.17,u*0.17); c.fill(); outline();
+    poly(c,[[x+u*1.0,hy-u*0.52],[x+u*1.24,hy-u*0.1],[x+u*0.94,hy-u*0.24]]); c.fill(); outline();
+    /* 頭巾下露出一小撮瀏海 */
+    c.fillStyle=hair;
+    c.beginPath(); c.ellipse(x-u*0.2,hy-u*0.4,u*0.34,u*0.16,0,0,Math.PI); c.fill();
+  }else if(hs==="towel"){
+    fringeCap(-u*0.3,false); sideLocks(0.26);
+    c.strokeStyle="#fff6e2"; c.lineWidth=u*0.34;
+    c.beginPath(); c.ellipse(x,hy-u*0.14,u*0.96,u*0.84,0,Math.PI*1.08,Math.PI*1.92); c.stroke();
+    c.strokeStyle="#2e86ab"; c.lineWidth=u*0.09;
+    c.beginPath(); c.ellipse(x,hy-u*0.14,u*0.96,u*0.84,0,Math.PI*1.14,Math.PI*1.86); c.stroke();
+    c.save(); c.translate(x+u*0.34,hy-u*1.02); c.rotate(0.5);
+    c.fillStyle="#fff6e2"; ell(c,0,0,u*0.2,u*0.13); c.fill(); outline();
+    c.restore();
+  }else{                                     /* short */
+    fringeCap(-u*0.08,true); sideLocks(0.3);
+  }
+  /* ---------- 五官（集中臉下半部） ---------- */
+  c.fillStyle="rgba(255,128,138,.5)";        /* 圓腮紅 */
+  ell(c,x-u*0.64,hy+u*0.46,u*0.19,u*0.115); c.fill();
+  ell(c,x+u*0.64,hy+u*0.46,u*0.19,u*0.115); c.fill();
+  c.fillStyle="rgba(255,110,125,.4)";
+  ell(c,x-u*0.64,hy+u*0.46,u*0.11,u*0.07); c.fill();
+  ell(c,x+u*0.64,hy+u*0.46,u*0.11,u*0.07); c.fill();
+  [-1,1].forEach(function(sd){
+    var ex=x+sd*u*0.42;
+    if(opt.eyesClosed){                      /* 慈祥笑眼 ∩ ∩ */
+      c.strokeStyle="#2b1c12"; c.lineWidth=u*0.095;
+      c.beginPath(); c.arc(ex,ey+u*0.12,u*0.21,Math.PI*1.14,Math.PI*1.86); c.stroke();
+    }else if(opt.blink){
+      c.strokeStyle="#2b1c12"; c.lineWidth=u*0.085;
+      c.beginPath(); c.arc(ex,ey-u*0.1,u*0.21,Math.PI*0.18,Math.PI*0.82); c.stroke();
+    }else{
+      var ig=c.createLinearGradient(ex,ey-u*0.3,ex,ey+u*0.3);
+      ig.addColorStop(0,shade(iris,-0.5)); ig.addColorStop(0.55,iris);
+      ig.addColorStop(1,shade(iris,0.32));
+      c.fillStyle=ig; ell(c,ex,ey,u*0.235,u*0.29); c.fill();
+      ink(c,Math.max(1,u*0.045),0.65); ell(c,ex,ey,u*0.235,u*0.29); c.stroke();
+      c.fillStyle="#241611"; ell(c,ex,ey+u*0.03,u*0.11,u*0.165); c.fill();
+      c.fillStyle="rgba(255,255,255,.96)";   /* 大高光（兩眼同側） */
+      ell(c,ex-u*0.075,ey-u*0.12,u*0.082,u*0.082); c.fill();
+      c.fillStyle="rgba(255,255,255,.85)";   /* 小高光 */
+      ell(c,ex+u*0.085,ey+u*0.14,u*0.04,u*0.04); c.fill();
+      c.strokeStyle="#2b1c12"; c.lineWidth=u*0.09;   /* 上眼線加粗 */
+      c.beginPath(); c.ellipse(ex,ey,u*0.245,u*0.3,0,Math.PI*1.1,Math.PI*1.9); c.stroke();
+      c.lineWidth=u*0.07;                    /* 眼尾小睫毛 */
+      c.beginPath(); c.moveTo(ex+sd*u*0.21,ey-u*0.19);
+      c.lineTo(ex+sd*u*0.32,ey-u*0.28); c.stroke();
+      c.strokeStyle="rgba(120,70,45,.4)"; c.lineWidth=Math.max(1,u*0.04);
+      c.beginPath(); c.ellipse(ex,ey,u*0.23,u*0.285,0,Math.PI*0.22,Math.PI*0.78); c.stroke();
+    }
+    /* 柔和短眉 */
+    c.strokeStyle=opt.brow||shade(hair,-0.05); c.globalAlpha=0.85;
+    c.lineWidth=u*0.062;
+    c.beginPath(); c.moveTo(ex-u*0.18,ey-u*0.42);
+    c.quadraticCurveTo(ex,ey-u*0.53,ex+u*0.18,ey-u*0.42); c.stroke();
+    c.globalAlpha=1;
+  });
+  /* 鼻子：一個小點 */
+  c.fillStyle="rgba(190,120,80,.6)"; ell(c,x,hy+u*0.46,u*0.038,u*0.052); c.fill();
+  if(opt.wrinkles){                          /* 最多兩條柔和笑紋 */
+    c.strokeStyle="rgba(170,105,65,.55)"; c.lineWidth=Math.max(1,u*0.042);
+    c.beginPath(); c.moveTo(x-u*0.4,hy+u*0.42);
+    c.quadraticCurveTo(x-u*0.46,hy+u*0.58,x-u*0.36,hy+u*0.68); c.stroke();
+    c.beginPath(); c.moveTo(x+u*0.4,hy+u*0.42);
+    c.quadraticCurveTo(x+u*0.46,hy+u*0.58,x+u*0.36,hy+u*0.68); c.stroke();
+  }
+  if(opt.mustache){
+    c.fillStyle=hair;
+    ell(c,x-u*0.17,hy+u*0.55,u*0.19,u*0.09); c.fill();
+    ell(c,x+u*0.17,hy+u*0.55,u*0.19,u*0.09); c.fill();
+  }
+  /* 小嘴巴 */
+  var my=hy+u*0.62;
+  if(opt.mouth==="open"){                    /* 爽朗張嘴笑 */
+    c.fillStyle="#8e3b34";
+    c.beginPath(); c.ellipse(x,my-u*0.06,u*0.17,u*0.2,0,0,Math.PI); c.closePath(); c.fill();
+    c.fillStyle="#ff9d9d"; ell(c,x,my+u*0.07,u*0.1,u*0.06); c.fill();
+    ink(c,Math.max(1,u*0.05),0.5);
+    c.beginPath(); c.ellipse(x,my-u*0.06,u*0.17,u*0.2,0,0,Math.PI); c.closePath(); c.stroke();
+  }else if(opt.mouth==="cat"){
+    c.strokeStyle="#a34a3a"; c.lineWidth=u*0.065;
+    c.beginPath(); c.arc(x-u*0.11,my-u*0.08,u*0.11,Math.PI*0.15,Math.PI*0.9); c.stroke();
+    c.beginPath(); c.arc(x+u*0.11,my-u*0.08,u*0.11,Math.PI*0.1,Math.PI*0.85); c.stroke();
   }else{
-    c.fillStyle="#2b1c12";
-    ell(c,x-u*0.3,ey,u*0.075,u*0.11); c.fill();
-    ell(c,x+u*0.3,ey,u*0.075,u*0.11); c.fill();
-    c.fillStyle="rgba(255,255,255,.9)";
-    ell(c,x-u*0.27,ey-u*0.04,u*0.028,u*0.04); c.fill();
-    ell(c,x+u*0.33,ey-u*0.04,u*0.028,u*0.04); c.fill();
+    c.strokeStyle="#a34a3a"; c.lineWidth=u*0.075;
+    c.beginPath(); c.arc(x,my-u*0.1,u*0.18,Math.PI*0.18,Math.PI*0.82); c.stroke();
   }
-  if(opt.wrinkles){
-    c.strokeStyle="rgba(150,95,60,.65)"; c.lineWidth=Math.max(0.9,u*0.045); c.lineCap="round";
-    c.beginPath(); c.moveTo(x-u*0.36,hy-u*0.34); c.quadraticCurveTo(x,hy-u*0.42,x+u*0.36,hy-u*0.34); c.stroke();
-    c.beginPath(); c.moveTo(x-u*0.3,hy-u*0.2); c.quadraticCurveTo(x,hy-u*0.27,x+u*0.3,hy-u*0.2); c.stroke();
-    c.beginPath(); c.moveTo(x-u*0.52,hy+u*0.3); c.quadraticCurveTo(x-u*0.42,hy+u*0.52,x-u*0.3,hy+u*0.62); c.stroke();
-    c.beginPath(); c.moveTo(x+u*0.52,hy+u*0.3); c.quadraticCurveTo(x+u*0.42,hy+u*0.52,x+u*0.3,hy+u*0.62); c.stroke();
-  }
-  c.strokeStyle=shade(hair,-0.05); c.lineWidth=Math.max(1.2,u*0.07); c.lineCap="round";
-  c.beginPath(); c.moveTo(x-u*0.45,ey-u*0.3); c.quadraticCurveTo(x-u*0.3,ey-u*0.4,x-u*0.15,ey-u*0.3); c.stroke();
-  c.beginPath(); c.moveTo(x+u*0.15,ey-u*0.3); c.quadraticCurveTo(x+u*0.3,ey-u*0.4,x+u*0.45,ey-u*0.3); c.stroke();
-  c.strokeStyle="rgba(160,100,60,.7)"; c.lineWidth=Math.max(1,u*0.05);
-  c.beginPath(); c.moveTo(x,ey+u*0.12); c.quadraticCurveTo(x+u*0.08,ey+u*0.3,x,ey+u*0.36); c.stroke();
-  c.strokeStyle="#a34a3a"; c.lineWidth=Math.max(1.4,u*0.09);
-  c.beginPath(); c.arc(x,hy+u*0.42,u*0.3,Math.PI*0.15,Math.PI*0.85); c.stroke();
-  c.fillStyle="rgba(255,140,130,.4)";
-  ell(c,x-u*0.52,hy+u*0.36,u*0.16,u*0.1); c.fill();
-  ell(c,x+u*0.52,hy+u*0.36,u*0.16,u*0.1); c.fill();
-  if(opt.glasses){
-    c.strokeStyle="rgba(60,40,30,.85)"; c.lineWidth=Math.max(1.2,u*0.06);
-    ell(c,x-u*0.3,ey,u*0.24,u*0.22); c.stroke();
-    ell(c,x+u*0.3,ey,u*0.24,u*0.22); c.stroke();
-    c.beginPath(); c.moveTo(x-u*0.06,ey); c.lineTo(x+u*0.06,ey); c.stroke();
+  if(opt.glasses){                           /* 圓眼鏡 */
+    c.strokeStyle="rgba(90,64,48,.9)"; c.lineWidth=Math.max(1.4,u*0.058);
+    ell(c,x-u*0.42,ey,u*0.32,u*0.32); c.stroke();
+    ell(c,x+u*0.42,ey,u*0.32,u*0.32); c.stroke();
+    c.beginPath(); c.moveTo(x-u*0.1,ey-u*0.06);
+    c.quadraticCurveTo(x,ey-u*0.14,x+u*0.1,ey-u*0.06); c.stroke();
+    c.beginPath(); c.moveTo(x-u*0.74,ey-u*0.08); c.lineTo(x-u*0.94,ey-u*0.04); c.stroke();
+    c.beginPath(); c.moveTo(x+u*0.74,ey-u*0.08); c.lineTo(x+u*0.94,ey-u*0.04); c.stroke();
   }
   if(opt.earring){
-    c.fillStyle="#ffd166";
-    ell(c,x-u*0.8,hy+u*0.38,u*0.09,u*0.13); c.fill();
-    ell(c,x+u*0.8,hy+u*0.38,u*0.09,u*0.13); c.fill();
+    [-1,1].forEach(function(sd){
+      c.fillStyle="#ffd166"; ell(c,x+sd*u*0.96,ey+u*0.26,u*0.075,u*0.075); c.fill(); outline();
+      c.fillStyle="#ff9ecb"; ell(c,x+sd*u*0.96,ey+u*0.42,u*0.07,u*0.1); c.fill(); outline();
+    });
   }
+  /* 手上道具 + 小圓手（手壓在道具握把上，不畫手指） */
+  var ps=opt.propSide==null?1:opt.propSide;
+  if(opt.prop) drawHeldProp(c,opt.prop,x+ps*u*0.8,y-u*0.98,u,ps);
+  [-1,1].forEach(function(sd){
+    c.fillStyle=skin; ell(c,x+sd*u*0.8,y-u*0.96,u*0.2,u*0.19); c.fill(); outline();
+    ell(c,x+sd*u*0.64,y-u*1.06,u*0.09,u*0.09); c.fill(); outline();
+  });
 }
 var SLOGANS={tower:"香酥現炸",treasure:"撈到賺到",balloon:"百發百中",rings:"套中大獎",
   pearls:"珍珠現煮",shrimp:"現釣現烤",claw:"夾到帶走",pinball:"彈珠換香腸",steak:"鐵板滋滋",dice:"十八仔拚輸贏"};
 var VENDORS={
-  tower:{shirt:"#e4572e",apron:true,hairStyle:"cap",capColor:"#b3541e",capChar:"雞"},
-  treasure:{shirt:"#2e86ab",apron:true,hairStyle:"short"},
-  balloon:{shirt:"#c94f7c",hairStyle:"bun",hair:"#3a2418"},
-  rings:{shirt:"#3d8b5f",apron:true,hairStyle:"cap",capColor:"#2e6b4a",capChar:"圈"},
-  pearls:{shirt:"#8e5bb5",apron:true,hairStyle:"bun",hair:"#241a12"},
-  shrimp:{shirt:"#d98a2b",apron:true,hairStyle:"cap",capColor:"#8a5a1e",capChar:"蝦"},
-  claw:{shirt:"#4a6fd4",hairStyle:"short"},
-  pinball:{shirt:"#b03a3a",apron:true,hairStyle:"short",hair:"#4a3220"},
-  steak:{shirt:"#5a3a2e",apron:true,hairStyle:"cap",capColor:"#3a2a22",capChar:"牛"},
-  dice:{shirt:"#5b7a2e",hairStyle:"short"},
-  tofu:{shirt:"#7a5c8b",apron:true,hairStyle:"bun",hair:"#cfd2d8",glasses:true,skin:"#f0bd93",wrinkles:true},
-  fortune:{shirt:"#6b4a8b",hairStyle:"long",hair:"#1e1428",earring:true,necklace:true},
-  drink:{shirt:"#2e7a6b",apron:true,hairStyle:"cap",capColor:"#1e5a4e",capChar:"茶"},
-  artist:{shirt:"#31456b",hairStyle:"short",hair:"#191410"}
+  tower:{shirt:"#e4572e",apron:true,hairStyle:"cap",capColor:"#b3541e",capChar:"雞",prop:"tongs",mouth:"open"},
+  treasure:{shirt:"#2e86ab",apron:true,hairStyle:"short",prop:"net",skin:"#eebd8f"},
+  balloon:{shirt:"#c94f7c",hairStyle:"bun",hair:"#3a2418",bow:"#ff8fb5",tie:"#ff8fb5",prop:"dart",mouth:"cat"},
+  rings:{shirt:"#3d8b5f",apron:true,hairStyle:"cap",capColor:"#2e6b4a",capChar:"圈",prop:"ring"},
+  pearls:{shirt:"#8e5bb5",apron:true,hairStyle:"pony",hair:"#241a12",tie:"#ffb7d9",prop:"cup",mouth:"cat"},
+  shrimp:{shirt:"#d98a2b",apron:true,hairStyle:"cap",capColor:"#8a5a1e",capChar:"蝦",prop:"rod",skin:"#eebd8f"},
+  claw:{shirt:"#4a6fd4",hairStyle:"short",glasses:true,prop:"joystick"},
+  pinball:{shirt:"#b03a3a",apron:true,hairStyle:"short",hair:"#4a3220",mustache:true,prop:"marble"},
+  steak:{shirt:"#5a3a2e",apron:true,hairStyle:"bandana",capColor:"#8e2f22",prop:"spatula",skin:"#e8b183"},
+  dice:{shirt:"#5b7a2e",hairStyle:"short",necklace:true,pendant:"#ffd166",prop:"bowl",mouth:"open"},
+  tofu:{shirt:"#7a5c8b",apron:true,hairStyle:"bun",hair:"#d8dbe2",tie:"#c94f7c",glasses:true,
+        eyesClosed:true,wrinkles:true,brow:"#9a8a7a",skin:"#f6c79b",prop:"chopsticks"},
+  fortune:{shirt:"#6b4a8b",hairStyle:"bun",hair:"#241430",tie:"#ffd166",hairpin:true,
+           earring:true,necklace:true,eyes:"#6b4a9e",prop:"fortune"},
+  drink:{shirt:"#2e7a6b",apron:true,hairStyle:"towel",prop:"shaker",mouth:"open",skin:"#eebd8f"},
+  artist:{shirt:"#31456b",hairStyle:"capBack",capColor:"#31456b",hair:"#191410",headphones:true}
 };
 
 /* ---------- 蒸氣 ---------- */
@@ -659,7 +952,7 @@ function drawGuitar(c,x,y,u,rot){
 
 /* ---------- 攤位 sprite 快取 ----------
    每攤正面預渲染到 1024px offscreen（結構＋招牌＋擺設＋老闆），
-   街道上依透視縮放貼上；眨眼/揮手/蒸氣/燈光呼吸即時疊加。
+   街道上依透視縮放貼上；眨眼/蒸氣/燈光呼吸即時疊加。
    只快取近中距離攤位（w>64），LRU 上限 8 張控制記憶體。 */
 var STALL_SPRITES={}, STALL_SPRITE_ORDER=[];
 var SPRITE_W=1024, SPRITE_H=1304, SPRITE_STALL_W=820, SPRITE_CX=512, SPRITE_GY=1240;
