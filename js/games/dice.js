@@ -7,28 +7,52 @@ FACTORIES.dice=function(){
   function hud(){setHud(["回合 "+Math.min(round,5)+" / 5","你贏 "+wins+" 回合"]);}
   hud();
   function sum(a){return a[0]+a[1]+a[2];}
+  var reroll=-1;
+  function start(){
+    phase="rolling";rollT=.52;msg="擲骰中…";reroll=-1;
+    $("actionBtn").textContent="擲骰中…";sfx("click");
+  }
+  function compare(){
+    phase="shown";
+    var ys=sum(you),bs=sum(boss);
+    if(ys>bs){wins++;msg=ys+" 比 "+bs+"，你贏！";sfx("good");}
+    else if(ys<bs){msg=ys+" 比 "+bs+"，老闆贏";sfx("bad");}
+    else{msg="平手！都是 "+ys+" 點";sfx("pop");}
+    $("actionBtn").textContent=round===5?"看成績":"下一回合";
+    hud();
+  }
+  function changeDie(i){
+    phase="rolling";reroll=i;rollT=.36;msg="重擲第 "+(i+1)+" 顆";
+    $("actionBtn").textContent="擲骰中…";sfx("click");
+  }
   return {
     update:function(dt){
-      if(phase==="rolling"){
-        rollT-=dt;
-        you=you.map(function(){return 1+Math.floor(Math.random()*6);});
-        boss=boss.map(function(){return 1+Math.floor(Math.random()*6);});
-        if(rollT<=0){
-          phase="shown";
-          var ys=sum(you),bs=sum(boss);
-          if(ys>bs){wins++;msg="你 "+ys+" 點贏老闆 "+bs+" 點！";sfx("good");}
-          else if(ys<bs){msg="老闆 "+bs+" 點贏你 "+ys+" 點";sfx("bad");}
-          else{msg="平手！都是 "+ys+" 點";sfx("pop");}
-          hud();
-        }
+      if(phase!=="rolling")return;
+      rollT-=dt;
+      for(var i=0;i<3;i++){
+        if(reroll<0||reroll===i)you[i]=Math.floor(rand(1,7));
+        if(reroll<0)boss[i]=Math.floor(rand(1,7));
+      }
+      if(rollT<=0){
+        if(reroll>=0){compare();return;}
+        phase="choose";msg="點一顆重擲，或直接比";
+        $("actionBtn").textContent="直接比大小";
       }
     },
-    down:function(){
-      if(phase==="ready"){phase="rolling";rollT=0.75;msg="骰子滾動中……";sfx("click");}
-      else if(phase==="shown"){
-        if(round>=5){finishGame(wins);}
-        else{round++;phase="ready";msg="第 "+round+" 回合，點按擲骰";hud();}
+    down:function(p){
+      if(phase==="ready"){start();return;}
+      if(phase==="choose"){
+        if(p.btn){compare();return;}
+        var i=Math.round((p.x-96)/114);
+        if(i>=0&&i<3&&Math.abs(96+114*i-p.x)<52&&Math.abs(350-p.y)<49)changeDie(i);
+      }else if(phase==="shown"){
+        if(round>=5)finishGame(wins);
+        else{round++;hud();start();}
       }
+    },
+    key:function(key){
+      if(phase!=="choose"||!["1","2","3"].includes(key))return false;
+      changeDie(Number(key)-1);return true;
     },
     draw:function(c){
       bg(c,"#1d3320","#2a4d2e","#5b7a2e");
@@ -63,21 +87,38 @@ FACTORIES.dice=function(){
       });
       txt(c,"十八仔骰子",W/2,42,21,"#ffd98a");
       txt(c,"各擲 3 顆比總和，大者贏回合",W/2,72,14,"rgba(255,247,232,.85)");
-      function die(x,y,v,label){
-        var shx=phase==="rolling"?rand(-4,4):0, shy=phase==="rolling"?rand(-4,4):0;
+      function die(x,y,v,idx){
+        var rolling=phase==="rolling"&&(reroll<0||reroll===idx);
+        var shx=rolling&&!motionPref.matches?rand(-3,3):0, shy=rolling&&!motionPref.matches?rand(-3,3):0;
         softShadow(c,x+shx,y+36,36,8,0.4);
-        dieCube(c,x+shx,y+shy-6,34,v);
+        /* 俯視骰面，只顯示計分的那一面。 */
+        c.save();c.translate(x+shx,y+shy-6);
+        c.fillStyle="#b9986f";rr(c,-32,-26,64,62,12);c.fill();
+        c.fillStyle=linGrad(c,0,-32,0,32,[[0,"#fffdf5"],[1,"#f2dfbc"]]);
+        rr(c,-32,-32,64,62,12);c.fill();
+        c.strokeStyle="#fff6ea";c.lineWidth=2;rr(c,-29,-29,58,55,10);c.stroke();
+        var patterns=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+        c.fillStyle=v===1||v===4?"#c4432b":"#20384a";
+        patterns[v].forEach(function(n){
+          var r=v===1?9:5.5;ell(c,(n%3-1)*16,(Math.floor(n/3)-1)*16-1,r,r);c.fill();
+        });
+        c.restore();
       }
-      txt(c,"老闆",W/2,128,17,"#ffe9bd");
+      txt(c,"老闆",W/2,125,17,"#ffe9bd");
       boss.forEach(function(v,i){die(96+i*114,182,v);});
-      txt(c,phase==="shown"?"老闆 "+sum(boss)+" 點":"",W/2,240,16,"#ffe9bd");
+      txt(c,(phase==="shown"||phase==="choose")?"老闆 "+sum(boss)+" 點":"",W/2,240,16,"#ffe9bd");
       c.strokeStyle="rgba(255,217,138,.4)";c.setLineDash([6,7]);
       c.beginPath();c.moveTo(36,272);c.lineTo(W-36,272);c.stroke();c.setLineDash([]);
-      txt(c,"你",W/2,302,17,"#ffd98a");
-      you.forEach(function(v,i){die(96+i*114,356,v);});
-      txt(c,phase==="shown"?"你 "+sum(you)+" 點":"",W/2,414,16,"#ffd98a");
-      txt(c,msg,W/2,466,17,"#fff7e8");
-      txt(c,phase==="shown"?(round>=5?"點按看結算":"點按下一回合"):"",W/2,500,14,"rgba(255,247,232,.75)");
+      txt(c,"你",W/2,296,16,"#ffd98a");
+      you.forEach(function(v,i){
+        if(phase==="choose"){
+          c.strokeStyle="#ffda88";c.lineWidth=2.4;rr(c,52+i*114,308,88,88,16);c.stroke();
+        }
+        die(96+i*114,356,v,i);
+      });
+      txt(c,(phase==="shown"||phase==="choose")?"你 "+sum(you)+" 點":"",W/2,414,16,"#ffd98a");
+      txt(c,msg,W/2,456,16,"#fff7e8");
+      txt(c,phase==="choose"?"也可按數字鍵 1、2、3":"",W/2,500,14,"rgba(255,247,232,.75)");
     }
   };
 };

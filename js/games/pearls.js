@@ -3,23 +3,26 @@
 
 /* 5 接珍珠 */
 FACTORIES.pearls=function(){
+  var shield=false,dropNumber=0,saves=0;
   var time=30,score=0,cupX=W/2,drops=[],spawnT=0,caught=0,msg="",msgT=0;
-  function hud(){setHud(["時間 "+Math.ceil(time)+" 秒","分數 "+score,"珍珠 "+caught+" 顆"]);}
+  function hud(){setHud(["時間 "+Math.ceil(time)+" 秒","分數 "+score,shield?"金珠保護中":"珍珠 "+caught+" 顆"]);}
   hud();
   return {
     update:function(dt){
       time-=dt;msgT-=dt;
-      if(time<=0){time=0;hud();finishGame(Math.max(0,score),"共接到 "+caught+" 顆珍珠");return;}
+      if(time<=0){time=0;hud();finishGame(Math.max(0,score),"共接到 "+caught+" 顆珍珠，擋下 "+saves+" 次冰塊");return;}
       hud();
       spawnT-=dt;
       if(spawnT<=0){
-        spawnT=rand(0.34,0.62);
-        drops.push({x:rand(30,W-30),y:-16,vy:rand(190,300),ice:Math.random()<0.24});
+        spawnT=rand(.42,.65)-(30-time)*.004;dropNumber++;
+        drops.push({x:rand(30,W-30),y:-16,vy:rand(175,245)+(30-time)*2.8,gold:dropNumber%8===0,ice:dropNumber%8!==0&&Math.random()<.23});
       }
       drops=drops.filter(function(d){
         d.y+=d.vy*dt;
-        if(d.y>H-96&&d.y<H-52&&Math.abs(d.x-cupX)<44){
-          if(d.ice){score-=15;msg="冰塊 −15";sfx("bad");}
+        if(d.y>H-115&&d.y<H-82&&Math.abs(d.x-cupX)<44){
+          if(d.gold){shield=true;score+=20;caught++;msg="金珠 +20";sfx("good");}
+          else if(d.ice&&shield){shield=false;saves++;msg="擋下冰塊";sfx("good");}
+          else if(d.ice){score=Math.max(0,score-15);msg=score===0?"接到冰塊":"冰塊 −15";sfx("bad");}
           else{score+=10;caught++;msg="+10";sfx("pop");}
           msgT=0.7;hud();
           return false;
@@ -27,10 +30,14 @@ FACTORIES.pearls=function(){
         return d.y<H+20;
       });
     },
+    key:function(key){
+      if(key!=="ArrowLeft"&&key!=="ArrowRight")return false;
+      cupX=clamp(cupX+(key==="ArrowLeft"?-28:28),48,W-48);return true;
+    },
     down:function(p){cupX=clamp(p.x,48,W-48);},
     move:function(p){cupX=clamp(p.x,48,W-48);},
     draw:function(c){
-      bg(c,"#2e1d52","#452a63","#8e5bb5");
+      bg(c,"#204958","#326159","#8e5bb5");
       txt(c,"接珍珠",W/2,34,20,"#ffd98a");
       /* 菜單牌 + 櫃台 */
       c.fillStyle="rgba(255,247,232,.94)";rr(c,W-104,64,84,74,9);c.fill();
@@ -52,7 +59,10 @@ FACTORIES.pearls=function(){
           c.beginPath();c.moveTo(d.x-8,d.y+6);c.lineTo(d.x-1,d.y-8);c.lineTo(d.x+7,d.y+2);c.stroke();
           txt(c,"冰",d.x,d.y+3,12,"#2e5a7a","center",900);
         }else{
-          celBall(c,d.x,d.y,10.5,"#5a3420");
+          if(d.gold)glow(c,GLOW_WARM,d.x,d.y,36,.8);
+          c.strokeStyle=d.gold?"#ffe097":"#e7c49c";c.lineWidth=2;
+          ell(c,d.x,d.y,12,12);c.stroke();
+          celBall(c,d.x,d.y,11,d.gold?"#ffbe3a":"#5a3420");
         }
       });
       /* 珍奶杯：杯身 / 茶湯 / 珍珠沉底 / 封膜 / 吸管 */
@@ -92,11 +102,15 @@ FACTORIES.pearls=function(){
       c.fillStyle="rgba(255,255,255,.8)";
       for(var sj2=0;sj2<3;sj2++)c.fillRect(-6,-44+sj2*15,12,5);
       c.restore();
+      if(shield){
+        c.strokeStyle="#ffda72";c.lineWidth=3;ell(c,cupX,top,51,15);c.stroke();
+        sparkle(c,cupX-40,top-10,8,1);
+      }
       if(msgT>0){
         c.strokeStyle="rgba(255,217,138,"+(msgT).toFixed(2)+")";c.lineWidth=3;
         ell(c,cupX,top-4,52+(0.7-msgT)*36,13+(0.7-msgT)*9);c.stroke();
       }
-      if(msgT>0)txt(c,msg,cupX,top-52,19,msg.indexOf("冰")>=0?"#a8dcff":"#ffd98a");
+      if(msgT>0)txt(c,msg,clamp(cupX,60,W-60),top-52,19,msg.indexOf("冰")>=0?"#a8dcff":"#ffd98a");
     }
   };
 };

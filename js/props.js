@@ -491,6 +491,7 @@ Object.keys(NPC_ART).forEach(function(id){
   NPC_IMG[id]=im;
 });
 function clearStallSprites(){
+  if(typeof sceneDirty!=="undefined")sceneDirty=true;
   if(typeof STALL_SPRITES!=="undefined"){ STALL_SPRITES={}; STALL_SPRITE_ORDER=[]; }
 }
 /* 把人物素材畫在攤台後方：cx=中心 x，bottomY=圖底 y（藏在攤台後），
@@ -1017,4 +1018,4 @@ function drawGuitar(c,x,y,u,rot){
    街道上依透視縮放貼上；眨眼/蒸氣/燈光呼吸即時疊加。
    只快取近中距離攤位（w>64），LRU 上限 8 張控制記憶體。 */
 var STALL_SPRITES={}, STALL_SPRITE_ORDER=[];
-var SPRITE_W=1024, SPRITE_H=1304, SPRITE_STALL_W=820, SPRITE_CX=512, SPRITE_GY=1240;
+var SPRITE_W=704, SPRITE_H=904, SPRITE_STALL_W=568, SPRITE_CX=352, SPRITE_GY=858;

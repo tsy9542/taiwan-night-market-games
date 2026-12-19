@@ -1,10 +1,14 @@
 /* 今晚逛夜市 — 啟動與字體載入重繪 */
 "use strict";
 
-/* 靜音 */
+function refreshSound(){
+  $("muteBtn").setAttribute("aria-pressed",String(!state.muted));
+  $("muteBtn").title=state.muted?"開啟音效":"關閉音效";
+}
+refreshSound();
 $("muteBtn").onclick=function(){
   state.muted=!state.muted;
-  this.textContent="音效"+(state.muted?"關":"開");
+  refreshSound();saveProgress();
   if(!state.muted)sfx("click");
 };
 

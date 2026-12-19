@@ -3,7 +3,7 @@
 
 /* 6 釣蝦 */
 FACTORIES.shrimp=function(){
-  var chances=5,caught=0,reactions=[],phase="wait",timer=rand(1.1,2.8),sinkStart=0,msg="盯著浮標……",bobY=0;
+  var chances=5,caught=0,reactions=[],phase="wait",timer=rand(1.1,2.8),feint=true,sinkTime=0,msg="盯著浮標……",bobY=0;
   function hud(){setHud(["機會 "+chances+" 次","釣到 "+caught+" 隻"]);}
   hud();
   function nextChance(){
@@ -12,16 +12,20 @@ FACTORIES.shrimp=function(){
       finishGame(caught,caught?"平均反應 "+avg+" 毫秒":"");
       return;
     }
-    phase="wait";timer=rand(1.1,3.0);msg="盯著浮標……";
+    phase="wait";timer=rand(1.2,3.0);feint=Math.random()<.6;msg="盯著浮標……";
   }
   return {
     update:function(dt){
       bobY=Math.sin(performance.now()/480)*4;
       if(phase==="wait"){
         timer-=dt;
-        if(timer<=0){phase="sink";sinkStart=performance.now();msg="沉下去了！拉竿！";sfx("pop");}
+        if(feint&&timer<.9&&timer>.47){
+          bobY+=8*Math.abs(Math.sin(timer*17));msg="在試餌，先等等…";
+        }else if(timer>0)msg="盯著浮標……";
+        if(timer<=0){phase="sink";sinkTime=0;msg="沉下去了！拉竿！";sfx("pop");}
       }else if(phase==="sink"){
-        if(performance.now()-sinkStart>680){
+        sinkTime+=dt;
+        if(sinkTime>.82-.04*caught){
           chances--;phase="pause";timer=1.0;msg="太慢了，蝦跑掉";sfx("bad");hud();
         }
       }else if(phase==="pause"){
@@ -32,7 +36,7 @@ FACTORIES.shrimp=function(){
       if(phase==="wait"){
         chances--;phase="pause";timer=1.0;msg="太早拉，蝦被嚇跑了";sfx("bad");hud();
       }else if(phase==="sink"){
-        var ms=Math.round(performance.now()-sinkStart);
+        var ms=Math.round(sinkTime*1000);
         caught++;reactions.push(ms);chances--;
         phase="pause";timer=1.1;msg="釣到了！反應 "+ms+" 毫秒";sfx("good");hud();
       }

@@ -8,30 +8,35 @@ FACTORIES.rings=function(){
   rows.forEach(function(row,ri){
     for(var i=0;i<4;i++) prizes.push({x:70+i*94+(ri%2)*22,y:row.y,v:row.v,r:24});
   });
+  var chargeDir=1;
   var rings=5,score=0,charging=false,power=0,aimT=0,flying=null,msg="";
   function hud(){setHud(["圈 "+rings+" 個","分數 "+score]);}
   hud();
   return {
     update:function(dt){
       aimT+=dt;
-      if(charging) power=clamp(power+dt*0.85,0,1);
+      if(charging){
+        power=clamp(power+chargeDir*dt*.7,0,1);
+        if(power===1||power===0)chargeDir*=-1;
+      }
       if(flying){
         flying.t+=dt*1.7;
         if(flying.t>=1){
           var lx=flying.tx,ly=flying.ty,hit=null;
-          prizes.forEach(function(p){if(Math.hypot(p.x-lx,p.y-ly)<p.r+8)hit=p;});
-          if(hit){score+=hit.v;msg="套中！+"+hit.v;sfx("good");}
+          prizes.forEach(function(p){if(!p.taken&&Math.hypot(p.x-lx,p.y-ly)<p.r+8)hit=p;});
+          if(hit){hit.taken=true;score+=hit.v;msg="套中！+"+hit.v;sfx("good");}
           else{msg="沒套中";sfx("bad");}
-          flying=null;hud();
+          flying=null;power=0;hud();
           if(rings<=0)finishGame(score);
         }
       }
     },
-    down:function(){ if(!flying&&rings>0){charging=true;power=0;} },
+    down:function(){ if(!flying&&rings>0){charging=true;power=0;chargeDir=1;msg="";} },
+    cancel:function(){charging=false;power=0;},
     up:function(){
       if(!charging)return;
       charging=false;rings--;
-      var aimX=W/2+Math.sin(aimT*1.9)*130;
+      var aimX=W/2+Math.sin(aimT*1.62)*147;
       var ty=H-96-power*(H-210);
       flying={t:0,fx:W/2,fy:H-70,tx:aimX,ty:ty};
       sfx("pop");hud();
@@ -52,6 +57,7 @@ FACTORIES.rings=function(){
       var prizeCols=["#e04a4a","#2e86ab","#f2c14e","#6bcb77","#c94f7c","#ff9d5c"];
       var prizeNames=["酒","禮","娃","車","茶","糖"];
       prizes.forEach(function(p,i){
+        if(p.taken){txt(c,"已套中",p.x,p.y,13,"#b0c9b2");return;}
         /* 木台座 */
         c.fillStyle=linGrad(c,p.x-28,p.y+12,p.x+28,p.y+28,[[0,"#a06a3a"],[1,"#6e4423"]]);
         rr(c,p.x-28,p.y+13,56,14,4);c.fill();
@@ -68,10 +74,15 @@ FACTORIES.rings=function(){
         c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=1.8;
         c.beginPath();c.ellipse(52,H-86-ri*9,27,10,0,Math.PI*1.1,Math.PI*1.55);c.stroke();
       });
-      var aimX=W/2+Math.sin(aimT*1.9)*130;
+      var aimX=W/2+Math.sin(aimT*1.62)*147;
       if(!flying&&!gameOver){
         c.strokeStyle="rgba(255,217,138,.75)";c.setLineDash([6,7]);c.lineWidth=2.5;
         c.beginPath();c.moveTo(W/2,H-70);c.lineTo(aimX,H-96-power*(H-210));c.stroke();c.setLineDash([]);
+        var ty=H-96-power*(H-210);
+        var onTarget=prizes.some(function(p){return !p.taken&&Math.hypot(p.x-aimX,p.y-ty)<p.r+8;});
+        c.strokeStyle=onTarget?"#79ffc0":"#fff6dd";c.lineWidth=3;
+        ell(c,aimX,ty,27,15);c.stroke();
+        if(onTarget)txt(c,"放！",aimX,ty-34,16,"#a2ffd7");
         c.strokeStyle="#ff6b6b";c.lineWidth=5;
         c.beginPath();c.ellipse(W/2,H-70,30,11,0,0,7);c.stroke();
       }
@@ -91,7 +102,7 @@ FACTORIES.rings=function(){
       c.fillStyle=power>0.82?"#ff6b6b":"#ffd166";
       if(power>0){rr(c,36,H-40,(W-72)*power,16,8);c.fill();}
       txt(c,charging?"放開丟圈！":"按住集氣",W/2,H-58,15,"#ffe9bd");
-      if(msg)txt(c,msg,W/2,104,20,"#ffd98a");
+      if(msg)txt(c,msg,W/2,90,20,"#ffd98a");
     }
   };
 };

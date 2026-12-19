@@ -9,6 +9,13 @@ FACTORIES.claw=function(){
     {x:238,v:200,name:"貓咪",color:"#a8c8ec",r:30},
     {x:322,v:100,name:"小鴨",color:"#ffd166",r:25}
   ];
+  for(var i=plush.length-1;i>0;i--){
+    var j=Math.floor(rand(0,i+1)),swap=plush[i].x;
+    plush[i].x=plush[j].x;plush[j].x=swap;
+  }
+  function nearest(){
+    return plush.find(function(p){return !p.taken&&Math.abs(clawX-p.x)<=24;});
+  }
   var tries=3,score=0,clawX=60,dir=1,phase="move",clawY=96,held=null,msg="";
   function hud(){setHud(["機會 "+tries+" 次","戰利品 $"+score]);}
   hud();
@@ -22,20 +29,19 @@ FACTORIES.claw=function(){
         clawY+=300*dt;
         if(clawY>=H-196){
           phase="up";
-          var best=null,bd=1e9;
-          plush.forEach(function(p){var d=Math.abs(p.x-clawX);if(d<bd){bd=d;best=p;}});
-          if(bd<26) held={p:best,slip:bd>15&&Math.random()<0.55};
-          else held=null;
+          var best=nearest();
+          held=best?{p:best,bonus:Math.abs(best.x-clawX)<=9?50:0}:null;
         }
       }else if(phase==="up"){
-        clawY-=240*dt;
-        if(held&&held.slip&&clawY<H-260){
-          msg=held.p.name+"滑掉了……";sfx("bad");held=null;
-        }
+        clawY-=315*dt;
         if(clawY<=96){
           clawY=96;phase="move";tries--;
-          if(held){score+=held.p.v;msg="夾到"+held.p.name+"！+$"+held.p.v;sfx("good");held=null;}
-          else if(!msg||msg.indexOf("滑")<0){msg="沒夾到";sfx("bad");}
+          if(held){
+            held.p.taken=true;
+            var total=held.p.v+held.bonus;
+            score+=total;msg=(held.bonus?"正中！":"")+held.p.name+" +$"+total;
+            sfx("good");held=null;
+          }else{msg="差一點！";sfx("bad");}
           hud();
           if(tries<=0)finishGame(score);
           setTimeout(function(){msg="";},1400);
@@ -46,13 +52,13 @@ FACTORIES.claw=function(){
     draw:function(c){
       bg(c,"#241a52","#33205e","#4a6fd4");
       /* 機台外框 + 跑馬燈 */
-      c.fillStyle=linGrad(c,16,26,W-16,H-26,[[0,"#5a74c9"],[0.5,"#3d55a8"],[1,"#27376e"]]);
+      c.fillStyle=linGrad(c,16,26,W-16,H-26,[[0,"#45788a"],[0.5,"#2b596e"],[1,"#193849"]]);
       rr(c,16,26,W-32,H-52,18);c.fill();
       ink(c,3,0.55);rr(c,16,26,W-32,H-52,18);c.stroke();
       c.fillStyle=linGrad(c,0,84,0,H-96,[[0,"rgba(190,225,255,.34)"],[1,"rgba(110,160,225,.14)"]]);
       rr(c,28,84,W-56,H-168,12);c.fill();
       for(var li=0;li<9;li++){
-        var lon=(Math.floor(performance.now()/260)+li)%2===0;
+        var lon=(Math.floor((motionPref.matches?0:performance.now())/620)+li)%2===0;
         if(lon)glow(c,GLOW_WARM,52+li*40,44,20,0.8);
         c.fillStyle=lon?"#ffd166":"#8a6a2e";
         ell(c,52+li*40,44,7,7);c.fill();
@@ -84,6 +90,7 @@ FACTORIES.claw=function(){
       plushBall(c,252,H-150,22,"#ffe08a");plushBall(c,352,H-144,24,"#c9b8f2");
       /* 主娃娃 */
       plush.forEach(function(p){
+        if(p.taken)return;
         var py=H-124, px3=p.x;
         if(held&&held.p===p){py=clawY+52+p.r-8;px3=clawX;}
         softShadow(c,px3,H-88,p.r*0.85,7,0.35);
@@ -92,6 +99,11 @@ FACTORIES.claw=function(){
         ink(c,1.4,0.45);rr(c,px3-30,py+p.r-13,60,20,6);c.stroke();
         txt(c,p.name+" $"+p.v,px3,py+p.r-2,12,"#fff7e8","center",900);
       });
+      if(phase==="move"&&tries>0){
+        c.strokeStyle=nearest()?"#88ffd0":"#fdf8e4aa";c.lineWidth=2.5;c.setLineDash([5,5]);
+        c.beginPath();c.moveTo(clawX,155);c.lineTo(clawX,H-154);c.stroke();c.setLineDash([]);
+        c.fillStyle=c.strokeStyle;poly(c,[[clawX,H-150],[clawX-7,H-160],[clawX+7,H-160]]);c.fill();
+      }
       /* 玻璃反光 */
       c.fillStyle="rgba(255,255,255,.14)";
       poly(c,[[58,84],[128,84],[66,H-84],[28,H-84]]);c.fill();
@@ -109,7 +121,7 @@ FACTORIES.claw=function(){
       c.strokeStyle="#ffd98a";c.lineWidth=2;rr(c,W-92,H-76,54,40,8);c.stroke();
       c.fillStyle="#ffd166";c.fillRect(W-67,H-69,5,20);
       txt(c,"投幣",W-65,H-42,11,"#ffd98a","center",900);
-      txt(c,msg||"夾爪對準娃娃時點一下",W/2+22,H-55,15,msg?"#ffd98a":"rgba(255,247,232,.85)");
+      txt(c,msg||"對準下爪",W/2+38,H-55,13,msg?"#ffd98a":"rgba(255,247,232,.85)");
     }
   };
 };

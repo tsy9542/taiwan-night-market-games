@@ -3,12 +3,13 @@
 
 /* 9 夜市牛排 */
 FACTORIES.steak=function(){
+  var order=pick([["三分熟",.36],["五分熟",.53],["七分熟",.69],["全熟",.83]]);
+  var center=order[1],half=.085;
   var side=0,progress=0,dir=1,speed=0.42,scores=[],phase="cook",msg="第一面：進度到綠區翻面！";
   function hud(){setHud(["第 "+(side+1)+" 面 / 2",scores.length?"第一面 "+scores[0]+" 分":"兩面都煎好才高分"]);}
   hud();
   function zoneScore(p){
-    if(p>=0.62&&p<=0.78)return 50;
-    var d=p<0.62?0.62-p:p-0.78;
+    var d=Math.max(0,Math.abs(p-center)-half);
     return Math.max(4,Math.round(50-d*170));
   }
   return {
@@ -24,19 +25,19 @@ FACTORIES.steak=function(){
       scores.push(s);
       sfx(s>=44?"good":(s>=28?"pop":"bad"));
       if(side===0){
-        side=1;progress=0;dir=1;speed=0.56;
-        msg=(s>=44?"第一面完美！":s>=28?"第一面還行。":"第一面有點可惜。")+"第二面更快，盯緊綠區！";
+        side=1;progress=0;dir=1;speed=0.56;center=order[1]-.1;half=.07;
+        msg=(s>=44?"第一面完成！":s>=28?"第一面還行。":"第一面有點可惜。")+"第二面更快，盯緊綠區！";
         hud();
       }else{
         phase="done";
         var total=scores[0]+scores[1];
         msg="兩面完成！";
-        finishGame(total,"第一面 "+scores[0]+" 分・第二面 "+scores[1]+" 分");
+        finishGame(total,order[0]+" · 第一面 "+scores[0]+" 分・第二面 "+scores[1]+" 分");
       }
     },
     draw:function(c){
       bg(c,"#2e1a12","#4d2a18","#a0522d");
-      txt(c,"夜市牛排",W/2,40,21,"#ffd98a");
+      txt(c,"點單 · "+order[0],W/2,40,21,"#ffd98a");
       /* 木桌 + 鐵板托盤 */
       c.fillStyle=linGrad(c,0,108,0,392,[[0,"#8a5a33"],[1,"#57351e"]]);
       rr(c,26,108,W-52,284,20);c.fill();
@@ -118,9 +119,9 @@ FACTORIES.steak=function(){
       /* 進度條 */
       var bx0=40,bw=W-80,by0=420;
       c.fillStyle="rgba(0,0,0,.45)";rr(c,bx0,by0,bw,30,10);c.fill();
-      c.fillStyle="#6bcb77";c.fillRect(bx0+bw*0.62,by0+3,bw*0.16,24);
-      c.fillStyle="#ffd166";c.fillRect(bx0+bw*0.5,by0+3,bw*0.12,24);c.fillRect(bx0+bw*0.78,by0+3,bw*0.1,24);
-      txt(c,"完美",bx0+bw*0.7,by0+16,13,"#173a1e");
+      c.fillStyle="#6bcb77";c.fillRect(bx0+bw*(center-half),by0+3,bw*half*2,24);
+      c.fillStyle="#ffd166";c.fillRect(bx0+bw*(center-half-.08),by0+3,bw*.08,24);c.fillRect(bx0+bw*(center+half),by0+3,bw*.08,24);
+      txt(c,"完美",bx0+bw*center,by0+16,13,"#173a1e");
       c.fillStyle="#fff7e8";rr(c,bx0+bw*progress-4,by0-7,8,44,4);c.fill();
       txt(c,"生",bx0+14,by0+52,13,"rgba(255,247,232,.7)");
       txt(c,"焦",bx0+bw-14,by0+52,13,"rgba(255,247,232,.7)");

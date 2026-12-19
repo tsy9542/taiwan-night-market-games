@@ -6,8 +6,8 @@ function renderPassport(){
   var n=stampCount(), npcN=Object.keys(state.npcDone).length;
   $("passportTitle").textContent="稱號："+titleFor(n)+"（蓋章 "+n+"/10・人情味 "+npcN+"/4）";
   $("passportMission").innerHTML = n>=3
-    ? "今日任務完成，特殊章到手。"+(n>=10?"十攤全制霸，今晚你就是夜市達人！":"還剩 "+(10-n)+" 攤沒蓋章，繼續逛。")
-    : "今日任務：玩任意 3 攤蓋特殊章（目前 "+n+"/3）";
+    ? "✦ 集滿三章。"+(n>=10?"十攤全制霸，今晚你就是夜市達人！":"還剩 "+(10-n)+" 攤沒蓋章，繼續逛。")
+    : "集章任務：玩任意 3 攤（目前 "+n+"/3）";
   var grid=$("passGrid");grid.innerHTML="";
   GAMES.forEach(function(g){
     var got=!!state.stamps[g.id];
@@ -17,16 +17,23 @@ function renderPassport(){
       '<div class="pBest">'+(state.best[g.id]!=null?"最佳 "+g.fmt(state.best[g.id]):"還沒玩過")+'</div></div>';
     grid.appendChild(d);
   });
-  var npcHtml="<b>人情味紀錄</b><br>";
+  var list=$("passNpc");
+  list.innerHTML="<b>攤主的收藏品 · "+NPCS.filter(earned).length+" / 4</b>";
   NPCS.forEach(function(npc){
-    npcHtml+=(state.npcDone[npc.id]?"♥ ":"○ ")+npc.stall+"（"+npc.name+"）"+
-      (state.npcDone[npc.id]?"已聊天":"還沒聊")+"<br>";
+    var d=document.createElement("div");
+    var got=earned(npc),talked=state.npcDone[npc.id];
+    d.textContent=npc.name+" ・ "+(talked?state.souvenirs[npc.id]+" ・ ":"")+
+      (got?"已收下"+npc.gift:talked?"挑戰"+taskLabel(npc)+"，獲得"+npc.gift:"去找"+npc.name+"聊聊");
+    list.appendChild(d);
   });
-  $("passNpc").innerHTML=npcHtml;
+  var found=Object.keys(state.cats).length;
+  var cat=document.createElement("b");
+  cat.textContent=found===3?"✦ 橘仔的肉球章 · 3 / 3":"摸摸橘仔 · "+found+" / 3　牠常在街口、蝦池和街尾出沒";
+  list.appendChild(cat);
 }
-$("passportBtn").onclick=function(){sfx("click");renderPassport();$("passportModal").classList.remove("hidden");};
-$("passportClose").onclick=function(){$("passportModal").classList.add("hidden");};
-$("passportModal").addEventListener("click",function(e){if(e.target===this)this.classList.add("hidden");});
+$("passportBtn").onclick=function(){cancelWalk();sfx("click");renderPassport();$("passportModal").showModal();};
+$("passportClose").onclick=function(){$("passportModal").close();};
+$("passportModal").addEventListener("click",function(e){if(e.target===this)this.close();});
 
 function shareText(){
   var n=stampCount(), npcN=Object.keys(state.npcDone).length;
@@ -35,7 +42,7 @@ function shareText(){
     if(state.best[g.id]!=null)lines.push(g.name+"："+g.fmt(state.best[g.id]));
   });
   if(npcN)lines.push("還跟 "+npcN+" 位老闆聊了天，人情味滿滿");
-  lines.push(n>=3?"今日任務完成，特殊章到手！":"");
+  lines.push(n>=3?"集滿三章！":"");
   lines.push("你能蓋比我多章嗎？來逛夜市挑戰我");
   return lines.filter(Boolean).join("\n");
 }
@@ -58,7 +65,7 @@ $("downloadPassport").onclick=function(){
   var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
   var c=cv.getContext("2d");
   var gr=c.createLinearGradient(0,0,0,1350);
-  gr.addColorStop(0,"#241a52");gr.addColorStop(1,"#3a2050");
+  gr.addColorStop(0,"#15394a");gr.addColorStop(1,"#0d2634");
   c.fillStyle=gr;c.fillRect(0,0,1080,1350);
   /* 燈籠 */
   for(var i=0;i<8;i++){
@@ -76,7 +83,7 @@ $("downloadPassport").onclick=function(){
   var n=stampCount(),npcN=Object.keys(state.npcDone).length;
   T("今晚逛夜市",540,205,76,"#ffd98a","center",900);
   T("夜市護照・"+titleFor(n),540,282,42,"#ffe9bd");
-  T("蓋章 "+n+" / 10"+(n>=3?"・今日任務完成":"")+"・人情味 "+npcN+" / 4",540,344,34,"#cdbcf5");
+  T("蓋章 "+n+" / 10"+(n>=3?"・集章任務完成":"")+"・人情味 "+npcN+" / 4",540,344,34,"#c7dedf");
   /* 十攤章 2 欄 */
   GAMES.forEach(function(g,i){
     var col=i%2,row=Math.floor(i/2);
@@ -90,7 +97,7 @@ $("downloadPassport").onclick=function(){
     T(g.name,x+146,y+44,36,"#fff7e8","left",900);
     T(state.best[g.id]!=null?"最佳 "+g.fmt(state.best[g.id]):"還沒玩過",x+146,y+92,30,"#ffd98a","left");
   });
-  T("你能蓋比我多章嗎？來逛夜市挑戰我",540,1252,38,"#ffd98a","center",900);
+  T("攤主收藏 "+NPCS.filter(earned).length+" / 4　・　橘仔足跡 "+Object.keys(state.cats).length+" / 3",540,1252,38,"#ffd98a","center",900);
   var a=document.createElement("a");
   a.download="今晚逛夜市-護照.png";
   a.href=cv.toDataURL("image/png");

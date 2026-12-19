@@ -26,6 +26,7 @@ FACTORIES.treasure=function(){
     }
   }
   for(var i=0;i<9;i++){var it={};spawn(it);items.push(it);}
+  var streak=0,clock=0;
   var time=60,score=0,angle=0,phase="swing",len=60,grabbed=null,msg="";
   var px=W/2,py=64;
   function hud(){setHud(["時間 "+Math.ceil(time)+" 秒","戰利品 $"+score]);}
@@ -33,9 +34,11 @@ FACTORIES.treasure=function(){
   return {
     update:function(dt){
       time-=dt;
-      if(time<=0){time=0;hud();finishGame(Math.max(0,score));return;}
+      if(time<=0){time=0;hud();finishGame(score);return;}
       hud();
-      if(phase==="swing") angle=Math.sin(performance.now()/620)*0.92;
+      if(phase==="swing"){
+        clock+=dt;angle=Math.sin(clock/.76)*.79;
+      }
       else if(phase==="extend"){
         len+=430*dt;
         var hx=px+Math.sin(angle)*len, hy=py+Math.cos(angle)*len;
@@ -45,22 +48,30 @@ FACTORIES.treasure=function(){
             it.taken=true;grabbed=it;phase="retract";break;
           }
         }
-        if(hy>H-26||hx<14||hx>W-14) phase="retract";
+        if(!grabbed&&(hy>H-26||hx<14||hx>W-14)){phase="retract";streak=0;}
       }else if(phase==="retract"){
         var sp=grabbed?grabbed.type.slow:320;
         len-=sp*dt;
         if(len<=60){
           len=60;phase="swing";
           if(grabbed){
-            score+=grabbed.type.v;
+            streak=grabbed.type.v>0?streak+1:0;
+            var bonus=streak&&streak%3===0?100:0;
+            score=Math.max(0,score+grabbed.type.v+bonus);
             msg=grabbed.type.name+(grabbed.type.v>=0?" +$":" −$")+Math.abs(grabbed.type.v);
+            if(bonus)msg+=" · 三連撈 +$100";
             sfx(grabbed.type.v<0?"bad":"good");
             spawn(grabbed);grabbed=null;
           }
         }
       }
     },
-    down:function(){ if(phase==="swing"){phase="extend";sfx("click");} },
+    down:function(){
+      if(phase==="swing"){phase="extend";msg="";sfx("click");}
+      else if(phase==="retract"&&grabbed){
+        msg="放掉"+grabbed.type.name;spawn(grabbed);grabbed=null;streak=0;sfx("click");
+      }
+    },
     draw:function(c){
       bg(c,"#1d2a52","#173a4d","#2e86ab");
       /* 水池：漸層水體 + 焦散波光 + 氣泡 + 池框 */
@@ -100,6 +111,11 @@ FACTORIES.treasure=function(){
       c.strokeStyle="#8a5a33";c.lineWidth=7;rr(c,4,258,W-8,H-262,10);c.stroke();
       c.strokeStyle="rgba(255,217,138,.6)";c.lineWidth=2;rr(c,8,262,W-16,H-270,8);c.stroke();
       var hx=px+Math.sin(angle)*len, hy=py+Math.cos(angle)*len;
+      if(phase==="swing"){
+        c.strokeStyle="#ffdfa48c";c.lineWidth=2;c.setLineDash([5,6]);
+        c.beginPath();c.moveTo(hx,hy);c.lineTo(px+Math.sin(angle)*235,py+Math.cos(angle)*235);c.stroke();
+        c.setLineDash([]);
+      }
       /* 繩索 + 滑輪 + 招牌 */
       c.strokeStyle="rgba(58,36,24,.6)";c.lineWidth=5;c.lineCap="round";
       c.beginPath();c.moveTo(px,py);c.lineTo(hx,hy);c.stroke();
@@ -122,8 +138,8 @@ FACTORIES.treasure=function(){
       ell(c,hx,hy+6,21,9);c.stroke();
       ink(c,1.6,0.4);ell(c,hx,hy+6,21,9);c.stroke();
       if(grabbed) drawTreasureItem(c,grabbed.type,hx,hy+22,grabbed.type.r*0.9,performance.now());
-      if(msg)txt(c,msg,W/2,150,21,"#ffd98a");
-      txt(c,"點一下放下撈網",W/2,196,15,"rgba(255,247,232,.75)");
+      if(msg)txt(c,msg,W/2,157,19,"#ffd98a");
+      txt(c,grabbed?"再點一下放掉"+grabbed.type.name:"連撈 "+streak%3+" / 3 · 獎金 $100",W/2,196,16,"rgba(255,247,232,.75)");
     }
   };
 };

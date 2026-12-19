@@ -358,7 +358,9 @@ function poly(c,pts){ c.beginPath(); c.moveTo(pts[0][0],pts[0][1]);
 function fitCanvas(cv){
   var dpr=Math.min(window.devicePixelRatio||1,2.5);
   var w=cv.clientWidth||window.innerWidth, h=cv.clientHeight||window.innerHeight;
-  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  dpr=Math.min(dpr,Math.sqrt(3500000/(w*h)));
+  if(cv.width!==Math.round(w*dpr))cv.width=Math.round(w*dpr);
+  if(cv.height!==Math.round(h*dpr))cv.height=Math.round(h*dpr);
   var c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0);
   return {w:w,h:h};
 }
@@ -367,7 +369,7 @@ function resizeStreet(){
   if(introActive) fitCanvas(introCv);
 }
 window.addEventListener("resize",function(){ resizeStreet(); drawStreetFrame(performance.now()); });
-window.addEventListener("orientationchange",function(){ setTimeout(resizeStreet,60); });
+window.addEventListener("orientationchange",function(){ setTimeout(function(){resizeStreet();drawStreetFrame(performance.now());},60); });
 
 /* ---------- 透視投影：寬街 + RWD 水平 FOV ----------
    焦距拉長（F=9）讓近處攤位不糊臉；攤位往兩側退（內緣 0.27U），

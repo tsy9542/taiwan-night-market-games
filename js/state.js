@@ -1,8 +1,20 @@
 /* 今晚逛夜市 — 護照狀態 */
 "use strict";
 
-/* ================= 狀態（本次開啟期間保存） ================= */
-var state = { best:{}, stamps:{}, npcDone:{}, muted:false };
+/* 限本遊戲的本機護照。私人瀏覽、儲存空間不足時仍能玩。 */
+var motionPref=window.matchMedia("(prefers-reduced-motion: reduce)");
+var storageKey="tw-night-market.passport.v2";
+var state={best:{},stamps:{},npcDone:{},souvenirs:{},cats:{},muted:false,still:false};
+try{
+  var saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
+  Object.keys(state).forEach(function(k){
+    if(saved[k]!=null && typeof saved[k]===typeof state[k])state[k]=saved[k];
+  });
+}catch(e){}
+function saveProgress(){
+  try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}
+}
+function quietStreet(){return motionPref.matches || state.still;}
 function stampCount(){ return Object.keys(state.stamps).length; }
 function titleFor(n){
   if(n>=10) return "夜市達人";

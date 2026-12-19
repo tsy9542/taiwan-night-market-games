@@ -60,35 +60,20 @@ function drawArch(c,cam,vw,vh,t,archZ,title,light,alpha){
 }
 
 function drawIntroFrame(t){
-  var el=(t-introStart)/1000, DUR=3.0;
-  if(el>=DUR){ finishIntro(); return; }
-  var vw=introCv.clientWidth||viewW, vh=introCv.clientHeight||viewH;
-  var light=clamp(el/1.15,0,1);                          /* 燈籠逐漸亮起 */
-  var push=clamp((el-1.15)/(DUR-1.15),0,1);
-  push=push*push*(3-2*push);                             /* smoothstep 推進 */
-  var cam=-7.8+push*7.8;
-  drawScene(ictx,vw,vh,cam,t,{bob:Math.sin(push*9)*1.6*push});
-  var archD=-2.6-cam;
-  var archAlpha=archD<0.7?clamp((archD+1.1)/1.8,0,1):1;
-  drawArch(ictx,cam,vw,vh,t,-2.6,"今晚逛夜市",light,archAlpha);
-  /* 開場暗幕逐漸散去 */
-  ictx.fillStyle="rgba(8,5,26,"+(0.55*(1-light)).toFixed(3)+")";
-  ictx.fillRect(0,0,vw,vh);
-  if(el<1.75){
-    ictx.save();
-    ictx.globalAlpha=clamp(el/0.5,0,1)*clamp((1.75-el)/0.45,0,1);
-    txt(ictx,"十攤遊戲 ・ 四位老闆 ・ 一條街",vw/2,vh*0.82,
-        Math.max(14,Math.min(24,vw*0.04)),"#ffe9bd");
-    ictx.restore();
-  }
+  var elapsed=(t-introStart)/1000;
+  if(elapsed>=1.55||quietStreet()){finishIntro();return;}
+  var w=introCv.clientWidth,h=introCv.clientHeight, light=clamp(elapsed/.84,0,1);
+  drawBackdrop(ictx,w,h);
+  drawArch(ictx,0,w,h,t,2.8,"今晚逛夜市",light,1);
+  ictx.fillStyle="rgba(7,20,34,"+(.45*(1-light))+")";
+  ictx.fillRect(0,0,w,h);
 }
 function finishIntro(){
-  if(!introActive) return;
-  introActive=false; camZ=CAM_START; camVel=0; walkTarget=null;
-  var intro=$("intro");
-  intro.classList.add("fadeOut");
-  setTimeout(function(){ intro.classList.add("hidden"); },300);
-  buildStreet();
-  drawStreetFrame(performance.now(),0);
+  if(!introActive)return;
+  introActive=false;
+  $("intro").classList.add("fadeOut");
+  $("streetView").inert=false;
+  setTimeout(function(){$("intro").classList.add("hidden");introCv.width=introCv.height=1;},300);
+  drawStreetFrame(performance.now());
 }
-$("intro").addEventListener("pointerdown",function(){ sfx("click"); finishIntro(); });
+$("intro").onclick=function(){sfx("click");finishIntro();};

@@ -8,45 +8,58 @@ FACTORIES.pinball=function(){
     for(var i=0;i<6;i++)
       pegs.push({x:52+i*56+(row%2)*26,y:150+row*46,r:7});
   var slots=[10,50,100,20,80,30];
+  var lit=Math.floor(rand(0,6));
   var balls=5,score=0,charging=false,power=0,ball=null,msg="";
   function hud(){setHud(["彈珠 "+balls+" 顆","總分 "+score]);}
   hud();
+  function bounce(dt){
+    ball.age+=dt;
+    ball.trail.push({x:ball.x,y:ball.y});
+    if(ball.trail.length>12)ball.trail.shift();
+    /* 長時間卡在釘子上時，輕推一把。 */
+    if(ball.age>3&&Math.abs(ball.vx)+Math.abs(ball.vy)<22){
+      ball.vx=ball.x<W/2?110:-110;ball.vy=-80;
+    }
+    ball.vy+=620*dt;
+    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
+    if(ball.x<26){ball.x=26;ball.vx=Math.abs(ball.vx)*0.82;}
+    if(ball.x>W-26){ball.x=W-26;ball.vx=-Math.abs(ball.vx)*0.82;}
+    if(ball.y<40){ball.y=40;ball.vy=Math.abs(ball.vy)*0.6;}
+    pegs.forEach(function(p){
+      var dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);
+      if(d<p.r+11&&d>0){
+        var nx=dx/d,ny=dy/d;
+        ball.x=p.x+nx*(p.r+11);ball.y=p.y+ny*(p.r+11);
+        var dot=ball.vx*nx+ball.vy*ny;
+        if(dot>=0)return;
+        ball.vx=(ball.vx-2*dot*nx)*0.78+rand(-9,9);
+        ball.vy=(ball.vy-2*dot*ny)*0.78;
+        p.flash=1;
+        if(dot<-40)tone(690+p.y,.05,"sine",.04);
+      }
+    });
+    if(ball.y>H-64){
+      var idx=clamp(Math.floor((ball.x-26)/((W-52)/6)),0,5);
+      var points=slots[idx]*(idx===lit?2:1);
+      score+=points;msg=(idx===lit?"雙倍！":"落袋 ")+"+"+points;
+      lit=(lit+Math.floor(rand(1,6)))%6;sfx("good");
+      ball=null;hud();
+      if(balls<=0)finishGame(score);
+    }
+  }
   return {
     update:function(dt){
-      if(charging)power=clamp(power+dt*0.9,0,1);
-      if(ball){
-        ball.trail.push({x:ball.x,y:ball.y});
-        if(ball.trail.length>12)ball.trail.shift();
-        ball.vy+=620*dt;
-        ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;
-        if(ball.x<26){ball.x=26;ball.vx=Math.abs(ball.vx)*0.82;}
-        if(ball.x>W-26){ball.x=W-26;ball.vx=-Math.abs(ball.vx)*0.82;}
-        if(ball.y<40){ball.y=40;ball.vy=Math.abs(ball.vy)*0.6;}
-        pegs.forEach(function(p){
-          var dx=ball.x-p.x,dy=ball.y-p.y,d=Math.hypot(dx,dy);
-          if(d<p.r+11&&d>0){
-            var nx=dx/d,ny=dy/d;
-            ball.x=p.x+nx*(p.r+11);ball.y=p.y+ny*(p.r+11);
-            var dot=ball.vx*nx+ball.vy*ny;
-            ball.vx=(ball.vx-2*dot*nx)*0.78+rand(-24,24);
-            ball.vy=(ball.vy-2*dot*ny)*0.78;
-            p.flash=1;
-            tone(700+Math.random()*500,.05,"sine",.05);
-          }
-        });
-        if(ball.y>H-64){
-          var idx=clamp(Math.floor(ball.x/(W/6)),0,5);
-          score+=slots[idx];msg="落入 "+slots[idx]+" 分格！";sfx("good");
-          ball=null;hud();
-          if(balls<=0)finishGame(score);
-        }
-      }
+      if(charging)power=clamp(power+dt*.9,0,1);
+      /* 低幀率也要抓得到高速彈珠和釘子的碰撞。 */
+      var steps=Math.max(1,Math.ceil(dt*120));
+      for(var i=0;ball&&i<steps;i++)bounce(dt/steps);
     },
     down:function(){ if(!ball&&balls>0){charging=true;power=0;} },
+    cancel:function(){charging=false;power=0;},
     up:function(){
       if(!charging)return;
       charging=false;balls--;
-      ball={x:W-38,y:H-90,vx:-rand(30,90)-power*130,vy:-(380+power*560),trail:[]};
+      ball={age:0,x:W-38,y:H-90,vx:-55-power*140,vy:-(380+power*560),trail:[]};
       msg="";sfx("pop");hud();
     },
     draw:function(c){
@@ -81,8 +94,11 @@ FACTORIES.pinball=function(){
         c.fillStyle=linGrad(c,x,H-70,x,H-10,[[0,shade(slotCols[i],0.18)],[1,shade(slotCols[i],-0.32)]]);
         c.fillRect(x,H-70,sw,60);
         ink(c,2,0.5);c.strokeRect(x,H-70,sw,60);
-        txt(c,slots[i],x+sw/2,H-40,20,"#fff7e8","center",900);
-        txt(c,"分",x+sw/2,H-18,11,"rgba(255,243,214,.85)","center",800);
+        if(i===lit){
+          c.fillStyle="#ffda81";rr(c,x+2,H-69,sw-4,58,5);c.fill();
+        }
+        txt(c,slots[i],x+sw/2,H-45,20,i===lit?"#622f21":"#fff7e8","center",900);
+        txt(c,i===lit?"× 2":"分",x+sw/2,H-24,14,i===lit?"#622f21":"rgba(255,243,214,.85)","center",800);
       }
       /* 拉桿通道 + 彈簧 */
       c.strokeStyle="rgba(255,217,138,.55)";c.lineWidth=2.4;
@@ -106,7 +122,7 @@ FACTORIES.pinball=function(){
         if(power>0){c.fillStyle=power>0.85?"#ff6b6b":"#ffd166";rr(c,36,84,(W-120)*power,15,7);c.fill();}
         txt(c,charging?"放開發射！":"按住蓄力",W/2-22,118,15,"#ffe9bd");
       }
-      if(msg)txt(c,msg,W/2,72,19,"#ffd98a");
+      if(msg)txt(c,msg,W/2+83,36,16,"#ffd98a");
     }
   };
 };
