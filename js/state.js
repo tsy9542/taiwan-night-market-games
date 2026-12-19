@@ -4,7 +4,7 @@
 /* 限本遊戲的本機護照。私人瀏覽、儲存空間不足時仍能玩。 */
 var motionPref=window.matchMedia("(prefers-reduced-motion: reduce)");
 var storageKey="tw-night-market.passport.v2";
-var state={best:{},stamps:{},npcDone:{},souvenirs:{},cats:{},muted:false,still:false};
+var state={best:{},stamps:{},npcDone:{},souvenirs:{},cats:{},radio:{},muted:false,still:false};
 try{
   var saved=JSON.parse(localStorage.getItem(storageKey)||"{}");
   Object.keys(state).forEach(function(k){

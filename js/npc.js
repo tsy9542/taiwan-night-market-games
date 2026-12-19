@@ -59,6 +59,8 @@ function drawNpcPortrait(npc){
 var npcCur=null,songTimers=[];
 function stopSong(){
   songTimers.forEach(clearTimeout);songTimers=[];
+  if($("nowPlaying"))$("nowPlaying").remove();
+  $("radio").classList.remove("playingTape");
 }
 function perform(notes,beat){
   stopSong();
@@ -91,7 +93,10 @@ function complete(line,keepsake,song){
     state.muted=false;refreshSound();saveProgress();song();this.textContent="再聽一次";
   }]);}
   if(!earned(npc))choices.push(["去挑戰"+taskLabel(npc),function(){stopSong();enterStall(npc.game);}]);
-  choices.push(["再聊一回",function(){openNpc(npc.id);}],["回主街繼續逛",goStreet]);
+  choices.push(["再聊一回",function(){stopSong();stories[npc.id](state.souvenirs[npc.id]);}],["回主街繼續逛",goStreet]);
+  if(npc.id===chapter().host&&tape.to&&!tape.ending){
+    choices.push(["回到電台任務",function(){openNpc(npc.id);}]);
+  }
   reply(line,choices);
   var note=document.createElement("div");note.className="souvenir";
   note.textContent=earned(npc)?"護照已收藏「"+npc.gift+"」":"達成「"+taskLabel(npc)+"」就能收下"+npc.gift;
@@ -103,8 +108,15 @@ function openNpc(id){
   $("npcStallName").textContent=npcCur.stall;
   $("npcName").textContent=npcCur.name;$("npcRole").textContent=npcCur.role;
   drawNpcPortrait(npcCur);showView("npc");$("npcView").scrollTop=0;
+  if(radioDialogue(npcCur))return;
   var last=state.souvenirs[id];
   stories[id](last);
+  if(!tape.to&&id==="tofu"){
+    var call=document.createElement("button");
+    call.className="takeCall";call.textContent="接聽電台來電，開始《收攤前的安可》";
+    call.onclick=function(){goStreet();openRadio();};
+    $("npcOpts").append(call);
+  }
 }
 var stories={
   tofu:function(last){

@@ -3,6 +3,7 @@
 :root{--night:#171238;--night2:#241a52;--lamp:#ffd98a;--lantern:#e4572e;--wood:#8a5a33;--cream:#fff3d6;--ink:#3a2418}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{
+  margin:0;padding:0;touch-action:manipulation;
   --night:#0c2230;--ocean:#173b4b;--muted:#acc6cb;--paper:#fff4dc;--bronze:#845136;
   --safe:max(12px,env(safe-area-inset-bottom));--top:max(10px,env(safe-area-inset-top));
   font-family:"GenSenRoundedTW","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
@@ -240,4 +241,178 @@ dialog::backdrop{background:#041723cb}
   #toast{top:25%;bottom:auto}
   #gameView .subHead{gap:6px}
   #gameView .subHead button{padding-inline:6px;font-size:13px}
+}
+
+/* 點按不觸發雙擊縮放。對話、地圖、護照仍可滑動和雙指閱讀。 */
+body,button,canvas,svg{-webkit-tap-highlight-color:transparent}
+button,canvas,#intro,#streetView,#gameView,.npcOpts{
+  -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+dialog,.subview,#resultCard,#passportSheet,.npcOpts,#npcText{touch-action:manipulation}
+#intro,#streetCanvas,#marketCat,#moveBtns button,#stage,#actionBtn,#resumeBtn,#pavement button{touch-action:none}
+#streetView{touch-action:none}
+#streetTop{width:min(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right),1160px)}
+#moveBtns{grid-template-columns:minmax(80px,1fr) 1.9fr minmax(80px,1fr)}
+#moveBtns button{padding-inline:3px;gap:0}
+#moveBtns svg{width:17px}
+#moveBtns #enterBtn{font-size:clamp(14px,4vw,17px);letter-spacing:.03em}
+#pavement{
+  position:absolute;left:50%;transform:translateX(-50%);width:96px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  pointer-events:none;
+}
+#pavement button{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;min-height:44px;pointer-events:auto;gap:1px;padding:0;
+  text-shadow:0 1px 4px #041624,0 0 8px #041624;
+  font-size:13px;letter-spacing:.1em;font-weight:800;color:#ffefd0;
+  border-radius:45%;
+}
+#pavement svg{width:45px;height:16px;stroke-width:3.4;stroke-linejoin:round;
+  filter:drop-shadow(0 2px 2px #041b2b);color:#ffdc99}
+#pavement span,#pavement svg{pointer-events:none}
+#pavement button:disabled{visibility:hidden}
+#pavement.one-way button:not(:disabled){position:absolute;inset:0}
+#pavement button:active,#pavement button.aimed{
+  filter:none;color:white;background:radial-gradient(ellipse,#ffc47440,transparent 68%)
+}
+#pavement button.aimed svg{color:#fff3c4}
+#pavement.stepping{opacity:0;pointer-events:none}
+#pavement.stepping button{pointer-events:none}
+#pavement:not(.stepping){transition:opacity .16s ease-out}
+@media(min-width:760px){
+  #pavement{width:120px}
+  #pavement button{font-size:14px}
+  #pavement svg{width:54px;height:19px}
+}
+@media(max-width:359px){
+  #moveBtns{grid-template-columns:72px 1fr 72px;gap:5px}
+  #moveBtns button{font-size:13px}
+  #moveBtns #enterBtn{font-size:14px;letter-spacing:0}
+  #moveBtns svg{width:14px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #pavement{width:105px}
+  #pavement button{flex-direction:row;gap:5px;min-height:40px;font-size:13px}
+  #pavement svg{width:25px}
+  #walkBack span{order:1}
+}
+
+/* 主線入口像一台隨身錄音機，收在燈籠上方。 */
+#streetTop #storyBar{
+  position:absolute;top:52px;left:50%;transform:translateX(-50%);gap:8px;
+  padding:0 13px;min-height:44px;border:1px solid #f7d395a1;
+  color:#fff3ce;background:linear-gradient(#204659f5,#0b2738f5);
+  box-shadow:0 3px 10px #03152252,inset 0 1px #f9ecc220;letter-spacing:.025em;
+}
+#streetTop #storyBar svg{width:29px;height:22px}
+#freq{color:#ffd088;font-variant-numeric:tabular-nums;border-right:1px solid #e8d5b960;padding-right:9px}
+#storyBar span:last-child{font-size:22px;color:#eeb67a}
+#focusStamp.mission{background:#aa3722;color:#fff5d7;outline-color:#aa3722}
+#mapList button.mission{background:#ffdd9f;color:#732e1c}
+#mapList button.mission span{color:#fff4dc;background:#ae3c28;border-radius:4px;padding:2px}
+#mapList button.mission::after{content:"✦";color:#a43a24;margin-left:auto}
+#radio{width:min(432px,100% - 24px);border:1px solid #dcc59685;padding:21px;
+  color:#fff1d4;background:radial-gradient(ellipse at 50% 12%,#2d5762,#10313e 52%,#0c2431);
+  box-shadow:0 14px 50px #02172085;overscroll-behavior:contain}
+#radio::backdrop{background:#03131f94;backdrop-filter:blur(3px)}
+.radioHead{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#radioLabel{font-size:13px;color:#ffd395;letter-spacing:.06em}
+#radioTitle{margin:5px 0 0;font-size:clamp(21px,5.5vw,25px);letter-spacing:.08em;line-height:1.3;color:#fff4de}
+#radioClose{border:1px solid #f5dfac66;border-radius:10px;min-height:44px;flex:none;font-size:14px;padding:0 13px}
+#storyCopy{white-space:pre-line;line-height:1.7;font-size:16px;letter-spacing:.012em;margin-bottom:17px}
+#radioOpts button{background:linear-gradient(125deg,#fff2d3,#f5dfb5);border:1px solid #e2c393;color:#553723}
+#radioOpts button::after{color:#a43a24}
+#radioOpts button:hover{filter:brightness(1.06)}
+#tapeShelf:not(:empty){display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:18px}
+#tapeShelf div{font-size:12px;line-height:1.45;color:#a9d7cd;padding:9px 3px;background:#061d29a3;border-radius:7px;text-align:center}
+#tapeShelf b{display:block;color:#ffe1a8;font-size:14px;margin-top:4px}
+#tapeShelf .empty b{color:#abc6ca}
+#albums:not(:empty){padding:12px 0;display:flex;flex-wrap:wrap;gap:5px}
+#albums b{width:100%;margin-bottom:4px}
+#albums button{border-radius:10px;min-height:44px;background:#1e4852;color:#fff3d9;padding:7px 12px}
+.recGoal{color:#ffda95}
+.cassette{
+  width:min(59%,24dvh);aspect-ratio:1.56;position:relative;margin:18px auto 22px;
+  background:linear-gradient(165deg,#456975,#224553 42%,#173341 42.5%,#1f404d 70%);
+  border:2px solid #759499;border-radius:9px;box-shadow:0 4px #091b25,0 10px 15px #04131c90,inset 0 0 0 2px #122a37;
+  transform:rotate(-3deg);isolation:isolate;font-size:min(3.6vw,1.7dvh,15px)
+}
+.cassette:before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at center,#7c9ba0 0 1px,#0c2332 1.5px 3px,transparent 3.5px);
+  background-size:15px 15px;background-repeat:no-repeat;background-position:top left,top right;
+}
+.tapePaper{position:absolute;inset:8% 6% 21%;border-radius:5px;overflow:hidden;
+  background:linear-gradient(#ffefc6 40%,#e8ab64 40% 51%,#ca5639 51% 75%,#529487 75% 88%,#ffe9ba 88%)}
+.tapeName{display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:40%;color:#283b40;font-weight:900}
+.tapeName b{font-size:.87em}
+.tapeName span{width:72%;text-align:center;line-height:1.3;border-bottom:1px solid #937c5e}
+.tapeWindow{display:flex;justify-content:space-between;align-items:center;position:absolute;inset:39% 12% 14%;border-radius:40px;background:#0e2630;border:2px solid #f4d59e;padding:0 4%;box-shadow:0 2px #17252c9c}
+.tapeWindow i{width:21%;aspect-ratio:1;border-radius:50%;background:
+  radial-gradient(circle,#182e36 32%,transparent 33% 52%,#ffefcb 53%),
+  repeating-conic-gradient(#eedfbf 0 18deg,#263641 19deg 60deg)}
+.tapeWindow span{width:44%;height:52%;background:
+  radial-gradient(circle at -10% 50%,#604239 33%,transparent 35%),radial-gradient(circle at 110% 50%,#604239 35%,transparent 37%),
+  repeating-linear-gradient(90deg,#e8d2ad 0 6%,#b4a78f 6% 8%);border-radius:4px}
+.tapeBase{position:absolute;inset:82% 18% 1%;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);background:
+  radial-gradient(circle at 15% 60%,#0b1c2a 4%,transparent 5%),radial-gradient(circle at 85% 60%,#0b1c2a 4%,transparent 5%),
+  repeating-linear-gradient(0deg,#35505d 0 2px,#2b4352 2px 4px);border-top:1px solid #78929a}
+@media(min-width:800px),(max-height:540px) and (orientation:landscape){
+  #streetTop #storyBar{position:static;transform:none;margin-right:auto}
+  #streetTop #brand{margin-right:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #streetTop #brand{display:none}
+  #streetTop #storyBar{padding:0 9px;gap:5px;font-size:13px}
+  #radio{width:min(620px,100% - 24px)}
+  #radio .cassette{float:left;margin:10px 18px 10px 0;width:22%;font-size:10px}
+  #storyCopy{font-size:14px;margin:12px 0}
+  #radioOpts{clear:both}
+}
+@media(max-height:655px){
+  #streetTop #storyBar{top:47px;min-height:40px;font-size:13px}
+  #radio{padding:14px}
+  #radioOpts{gap:6px}
+  #radioOpts button{min-height:44px;padding-block:9px}
+  .cassette{margin-block:12px 16px}
+  #storyCopy{font-size:15px;line-height:1.55;margin-bottom:12px}
+}
+@media(max-width:550px) and (orientation:landscape){
+  #freq{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #pavement:not(.stepping),#intro.fadeOut{transition:none}
+  #resultCard .stampPop{animation:none}
+}
+#streetTop #storyBar.calling{border-color:#f0c480;box-shadow:0 0 14px #ffb65733,inset 0 1px #f9ecc220}
+.calling #onAir:before{content:"";display:inline-block;background:#ff7359;width:7px;height:7px;border-radius:50%;vertical-align:2px;margin-right:6px;box-shadow:0 0 5px #ff735980}
+.npcOpts .takeCall{color:#ffda9b;border-color:#e9c17e77}
+#npcOpts #nowPlaying,#tapeShelf #nowPlaying{
+  grid-column:1/-1;grid-row:1;padding:9px;
+  color:#ffdfaa;text-align:center;font-size:14px;font-variant-numeric:tabular-nums;
+  border-radius:6px;background:
+    linear-gradient(90deg,#ffce77 var(--played),#75989755 var(--played)) bottom/100% 2px no-repeat,#102733;
+}
+@keyframes spinCassette{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  .playingTape .tapeWindow i{animation:spinCassette 2.2s linear infinite}
+}
+@media(max-width:365px){
+  #streetTop #storyBar{gap:5px;padding-inline:9px;letter-spacing:0}
+  #storyBar #freq{padding-right:5px}
+  #streetTop #storyBar svg{width:24px}
+  #npcCard{gap:3px}
+  #npcFace{width:min(35vw,19dvh)}
+  #npcOpts button{padding-inline:11px;font-size:14px}
+}
+@media(max-height:625px) and (orientation:portrait){
+  #npcFace{width:16dvh}
+  #npcText{font-size:14px;line-height:1.5}
+  #npcName{font-size:18px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  #streetTop #storyBar{min-height:44px}
+  #npcOpts{grid-template-columns:repeat(2,1fr)}
+  #npcOpts button{font-size:14px;padding:8px 10px}
+  #npcOpts button:last-child:nth-child(odd),#npcOpts .souvenir{grid-column:1/-1}
 }

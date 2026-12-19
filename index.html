@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="今晚逛夜市：第一人稱走進台灣夜市街，十個小遊戲攤位加 NPC 老闆對話，玩完蓋章集護照。">
+<meta name="description" content="今晚逛夜市：第一人稱夜市 RPG《收攤前的安可》。扮演電台新人，從十個小遊戲裡錄下夜市的聲音，與攤主們合寫一首片尾曲。">
 <link rel="icon" href="data:,">
 <!-- 字體：源泉圓體 GenSenRoundedTW（與福岡旅行工具同一套，400/500/700/900） -->
 <link rel="stylesheet" href="https://font.emtech.cc/css/GenSenRoundedTW/400">
 <link rel="stylesheet" href="https://font.emtech.cc/css/GenSenRoundedTW/500">
 <link rel="stylesheet" href="https://font.emtech.cc/css/GenSenRoundedTW/700">
 <link rel="stylesheet" href="https://font.emtech.cc/css/GenSenRoundedTW/900">
-<title>今晚逛夜市</title>
-<link rel="stylesheet" href="css/style.css?v=lantern1">
+<title>今晚逛夜市｜收攤前的安可</title>
+<link rel="stylesheet" href="css/style.css?v=radio1">
 </head>
 <body>
 <!-- 街口點燈 -->
@@ -22,14 +22,34 @@
 </div>
 
 <!-- 第一人稱主街 -->
-<main id="streetView" aria-label="夜市主街，上下滑動往前逛">
+<main id="streetView" aria-label="夜市主街，點地面或上下滑動換排，點兩旁的攤位選攤">
   <canvas id="streetCanvas"></canvas>
   <header id="streetTop">
     <div id="brand"><svg viewBox="0 0 28 38" aria-hidden="true"><path fill="currentColor" d="M9 2h10v4H9zm0 24h10v3H9zm4 4h2v6h-2z"/><ellipse cx="14" cy="16" rx="12" ry="10.5" fill="#e86946"/><ellipse cx="14" cy="16" rx="7" ry="10" fill="none" stroke="#ffb979"/><path d="M14 6v20" stroke="#ffb979"/></svg>今晚逛夜市</div>
+    <button id="storyBar" aria-haspopup="dialog" aria-controls="radio">
+      <svg viewBox="0 0 40 28" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="26" rx="3" fill="#ffe4ae" stroke="none"/>
+        <path d="M3 6h34M3 9h34" stroke="#d76143" stroke-width="2.5"/>
+        <rect x="6" y="9" width="28" height="10" rx="5" fill="#133a47" stroke="none"/>
+        <path d="M8 26l2-5h20l2 5" fill="#b7844d" stroke="none"/>
+        <circle cx="12" cy="14" r="2.5"/><circle cx="28" cy="14" r="2.5"/>
+      </svg>
+      <span id="freq"></span><span id="onAir"></span><span aria-hidden="true">›</span>
+    </button>
     <button id="muteBtn" aria-label="音效開關"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
     <button id="mapBtn"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></svg>攤位圖</button>
     <button id="passportBtn"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><circle cx="12" cy="10" r="4"/><path d="M9 17h6"/></svg><span id="passCount"></span></button>
   </header>
+  <nav id="pavement" aria-label="沿走道移動">
+    <button id="walkAhead" aria-label="往前走一排">
+      <svg viewBox="0 0 52 18" aria-hidden="true"><path d="M3 15 26 4l23 11"/></svg>
+      <span>往前走</span>
+    </button>
+    <button id="walkBack" aria-label="往回走一排">
+      <span>往回走</span>
+      <svg viewBox="0 0 52 18" aria-hidden="true"><path d="m3 3 23 11L49 3"/></svg>
+    </button>
+  </nav>
   <button id="marketCat" class="hidden" aria-label="摸摸夜市的橘貓">
     <svg viewBox="0 0 90 84" aria-hidden="true">
       <ellipse cx="45" cy="76" rx="37" ry="6" fill="#0a1e2d" opacity=".57" stroke="none"/>
@@ -53,12 +73,30 @@
       <div id="focusRule"></div>
     </div>
     <div id="moveBtns">
-      <button id="btnBack"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>後退</button>
+      <button id="btnBack"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></svg>上一攤</button>
       <button id="enterBtn">進攤位玩</button>
-      <button id="btnFwd">前進<svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
+      <button id="btnFwd">下一攤<svg viewBox="0 0 24 24"><path d="m10 5 7 7-7 7"/></svg></button>
     </div>
   </div>
 </main>
+
+<!-- 夜市電台 -->
+<dialog id="radio" aria-labelledby="radioTitle">
+  <div class="radioHead">
+    <div><small id="radioLabel"></small><h2 id="radioTitle">收攤前的安可</h2></div>
+    <button id="radioClose">先逛逛</button>
+  </div>
+  <div class="cassette" aria-hidden="true">
+    <div class="tapePaper">
+      <div class="tapeName"><b>A</b><span id="albumName">夜 市 電 台</span><b>90</b></div>
+      <div class="tapeWindow"><i></i><span></span><i></i></div>
+    </div>
+    <div class="tapeBase"></div>
+  </div>
+  <div id="storyCopy"></div>
+  <div id="tapeShelf"></div>
+  <div class="npcOpts" id="radioOpts"></div>
+</dialog>
 
 <!-- 遊戲 -->
 <section id="gameView" class="subview hidden">
@@ -105,7 +143,7 @@
 
 <dialog id="mapModal" aria-labelledby="mapTitle">
   <div class="mapHeader"><h2 id="mapTitle">夜市攤位圖</h2><button id="mapClose" class="btn">關閉</button></div>
-  <p>點選攤位直接前往，或在街上滑動，一次逛一攤。</p>
+  <p>點地面或上下滑動，一次走一排。金色標記是電台任務，點攤名就能到那一攤。</p>
   <div id="mapList"></div>
   <label id="motionRow"><input type="checkbox" id="stillMode"> 靜態街景</label>
 </dialog>
@@ -119,6 +157,7 @@
     </div>
     <div id="passportTitle"></div>
     <div id="passportMission"></div>
+    <div id="albums"></div>
     <div class="passGrid" id="passGrid"></div>
     <div class="passNpc" id="passNpc"></div>
     <div style="margin-top:10px;font-size:12px;color:#a68a5e">人物素材：いらすとや（共 14 點）</div>
@@ -132,16 +171,16 @@
 <div id="toast" role="status"></div>
 
 <script src="js/data.js?v=lantern1"></script>
-<script src="js/state.js?v=lantern1"></script>
-<script src="js/audio.js?v=lantern1"></script>
+<script src="js/state.js?v=radio1"></script>
+<script src="js/audio.js?v=radio1"></script>
 <script src="js/utils.js?v=lantern1"></script>
 <script src="js/art.js?v=lantern1"></script>
 <script src="js/npc-art.js?v=lantern1"></script>
 <script src="js/props.js?v=lantern1"></script>
 <script src="js/intro.js?v=lantern1"></script>
-<script src="js/street.js?v=lantern2"></script>
-<script src="js/npc.js?v=lantern1"></script>
-<script src="js/framework.js?v=lantern1"></script>
+<script src="js/street.js?v=radio1"></script>
+<script src="js/npc.js?v=radio1"></script>
+<script src="js/framework.js?v=radio1"></script>
 <script src="js/games/tower.js?v=lantern1"></script>
 <script src="js/games/treasure.js?v=lantern1"></script>
 <script src="js/games/balloon.js?v=lantern1"></script>
@@ -152,7 +191,8 @@
 <script src="js/games/pinball.js?v=lantern1"></script>
 <script src="js/games/steak.js?v=lantern1"></script>
 <script src="js/games/dice.js?v=lantern1"></script>
-<script src="js/passport.js?v=lantern1"></script>
-<script src="js/main.js?v=lantern1"></script>
+<script src="js/passport.js?v=radio1"></script>
+<script src="js/story.js?v=radio1"></script>
+<script src="js/main.js?v=radio1"></script>
 </body>
 </html>

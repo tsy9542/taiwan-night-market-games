@@ -21,6 +21,7 @@ function openGame(id){
   var g=GAME_BY_ID[id];
   $("gameTitle").textContent=g.name;
   $("gameRule").textContent=g.rule;
+  if(recording(id))$("gameRule").prepend(recordingGoal(id),"　");
   $("gameHint").textContent=g.hint;
   $("resultCard").classList.add("hidden");
   var ab=$("actionBtn");
@@ -102,6 +103,8 @@ function finishGame(score, extra){
   if(!next) next=order[(idx+1)%order.length];
   $("resultNext").textContent="下一攤："+GAME_BY_ID[next].name+" →";
   $("resultNext").onclick=function(){sfx("click");openGame(next);};
+  radioResult(curId,score);
+  $("resultCard").scrollTop=0;
   resultTimer=setTimeout(function(){$("resultCard").classList.remove("hidden");},motionPref.matches?0:350);
   updateTop();
 }

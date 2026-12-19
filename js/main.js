@@ -23,5 +23,16 @@ if(document.fonts&&document.fonts.load){
   });
 }
 
+/* Safari 在遊戲操作區收到雙指手勢時也維持原比例。
+   一般文字區保留瀏覽器縮放。觸控連點仍交給攤位本身判定。 */
+function guardPlaySurface(e){
+  if(e.target.closest("#streetView,#intro,#stage,#actionBtn,#resumeBtn")&&e.cancelable)e.preventDefault();
+}
+document.addEventListener("gesturestart",guardPlaySurface,{passive:false});
+document.addEventListener("gesturechange",guardPlaySurface,{passive:false});
+document.addEventListener("touchmove",function(e){
+  if(e.touches.length>1)guardPlaySurface(e);
+},{passive:false});
+
 /* 啟動 */
 initStreet();

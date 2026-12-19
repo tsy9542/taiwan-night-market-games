@@ -3,11 +3,12 @@
 
 /* ================= 護照 ================= */
 function renderPassport(){
-  var n=stampCount(), npcN=Object.keys(state.npcDone).length;
+  var n=stampCount(), npcN=NPCS.filter(known).length;
   $("passportTitle").textContent="稱號："+titleFor(n)+"（蓋章 "+n+"/10・人情味 "+npcN+"/4）";
   $("passportMission").innerHTML = n>=3
     ? "✦ 集滿三章。"+(n>=10?"十攤全制霸，今晚你就是夜市達人！":"還剩 "+(10-n)+" 攤沒蓋章，繼續逛。")
     : "集章任務：玩任意 3 攤（目前 "+n+"/3）";
+  listAlbums();
   var grid=$("passGrid");grid.innerHTML="";
   GAMES.forEach(function(g){
     var got=!!state.stamps[g.id];
@@ -23,7 +24,7 @@ function renderPassport(){
     var d=document.createElement("div");
     var got=earned(npc),talked=state.npcDone[npc.id];
     d.textContent=npc.name+" ・ "+(talked?state.souvenirs[npc.id]+" ・ ":"")+
-      (got?"已收下"+npc.gift:talked?"挑戰"+taskLabel(npc)+"，獲得"+npc.gift:"去找"+npc.name+"聊聊");
+      (got?"已收下"+npc.gift:talked?"挑戰"+taskLabel(npc)+"，獲得"+npc.gift:known(npc)?"已結識，聊點別的可解鎖收藏":"去找"+npc.name+"聊聊");
     list.appendChild(d);
   });
   var found=Object.keys(state.cats).length;
@@ -36,8 +37,9 @@ $("passportClose").onclick=function(){$("passportModal").close();};
 $("passportModal").addEventListener("click",function(e){if(e.target===this)this.close();});
 
 function shareText(){
-  var n=stampCount(), npcN=Object.keys(state.npcDone).length;
+  var n=stampCount(), npcN=NPCS.filter(known).length;
   var lines=["今晚逛夜市，我蓋了 "+n+"/10 個章，稱號「"+titleFor(n)+"」"];
+  if(tape.ending)lines.push("我在夜市電台錄了〈"+albumTitle(tape.ending)+"〉");
   GAMES.forEach(function(g){
     if(state.best[g.id]!=null)lines.push(g.name+"："+g.fmt(state.best[g.id]));
   });
@@ -80,7 +82,7 @@ $("downloadPassport").onclick=function(){
     c.fillStyle=color;c.font=(weight||800)+" "+size+"px 'GenSenRoundedTW','GenSenRounded TW','PingFang TC','Microsoft JhengHei',sans-serif";
     c.textAlign=align||"center";c.textBaseline="middle";c.fillText(s,x,y);
   }
-  var n=stampCount(),npcN=Object.keys(state.npcDone).length;
+  var n=stampCount(),npcN=NPCS.filter(known).length;
   T("今晚逛夜市",540,205,76,"#ffd98a","center",900);
   T("夜市護照・"+titleFor(n),540,282,42,"#ffe9bd");
   T("蓋章 "+n+" / 10"+(n>=3?"・集章任務完成":"")+"・人情味 "+npcN+" / 4",540,344,34,"#c7dedf");
