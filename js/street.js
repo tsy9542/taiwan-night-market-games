@@ -385,11 +385,24 @@ function renderRow(pair,w,h,dpr){
       var length=nearX-farX, ledge=floor-height*.34-vp;
       var vx=nx-side*length*.32, vy=vp+ledge*(nearX-length*.32)/span;
       var vh=Math.min(length*.84,height*z*.36);
-      var px=nx-side*length*.715, py=vp+ledge*(nearX-length*.715)/span;
-      var propUnit=Math.min(length/126,height*z/181);
+      if(st.id==="treasure")vh*=.8;
+      if(st.id==="rings")vh*=.91;
+      var depth=(st.id==="rings"||st.id==="treasure")?.75:.715;
+      var px=nx-side*length*depth, py=vp+ledge*(nearX-length*depth)/span;
+      var propUnit=Math.min(length/126,height*z/181)*(depth===.75?.81:1);
       c.save();
       c.beginPath();c.moveTo(nx,top);c.lineTo(fx,top);
       c.lineTo(fx,vp+ledge*far+1);c.lineTo(nx,vp+ledge*z+1);c.closePath();c.clip();
+      /* 兩張原始人物圖只到額頭，在攤景中補上頭巾頂端。 */
+      if((st.id==="treasure"||st.id==="rings")&&NPC_IMG[st.id]&&NPC_IMG[st.id].naturalWidth){
+        var band=st.id==="treasure";
+        var capX=vx+vh*(band?.076:.19),capY=vy-vh*.78,capW=vh*(band?.376:.241);
+        c.fillStyle=band?"#e7e5df":"#1e405b";
+        ell(c,capX,capY,capW,vh*.123);c.fill();
+        c.strokeStyle=band?"#fffaf1":"#456078";c.lineWidth=vh*.024;
+        c.beginPath();c.moveTo(capX-capW*.82,capY-vh*.018);
+        c.quadraticCurveTo(capX,capY-vh*.056,capX+capW*.82,capY-vh*.018);c.stroke();
+      }
       if(!drawVendorArt(c,st.id,vx,vy+vh*.22,vh)){
         drawPerson(c,vx,vy+vh*.07,vh*.14,VENDORS[st.id]);
       }
