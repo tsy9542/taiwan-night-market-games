@@ -1,5 +1,7 @@
 # 今晚逛夜市
 
+[支持這個專案](https://sponsor.madebyseren.com/support?project=taiwan-night-market-games)
+
 第一人稱夜市角色扮演遊戲。你是第一次跑外景的電台新人，要在夜市裡錄下三個聲音，和街尾的吉他手一起做出今晚的片尾曲。
 
 線上玩：https://tsy9542.github.io/taiwan-night-market-games/
